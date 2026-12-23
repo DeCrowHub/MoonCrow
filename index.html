@@ -35,6 +35,9 @@ h1.app{font:400 28px/1.1 "Pirata One","Cormorant Garamond",serif;letter-spacing:
 .cover{display:flex;align-items:center;justify-content:center;aspect-ratio:2/3;overflow:hidden;background:linear-gradient(150deg,var(--panel),var(--card));outline:1px solid color-mix(in srgb,var(--acc) 70%,transparent);outline-offset:3px;border-radius:2px;box-shadow:0 14px 28px -12px #000;text-align:center}
 .cover span{font:700 20px/1.3 "Cormorant Garamond",Georgia,serif;padding:12px;overflow-wrap:anywhere}.cover img{width:100%;height:100%;object-fit:cover}
 .tile b{display:block;margin-top:8px;font:700 19px/1.2 "Cormorant Garamond",Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tile small{color:var(--mute);font-size:13px}
+.shelf{align-items:start}.tilebox{min-width:0;display:flex;flex-direction:column;align-items:flex-start}.tilebox>.tile{width:100%}
+button.author{padding:4px 0;border:0;background:none;color:var(--acc);font-size:13px;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:0}
+.links{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px}.links button{min-width:0;max-width:100%}.links button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:4px}
 @media(min-width:600px){.grid{grid-template-columns:repeat(calc(var(--cols,3) + 2),1fr)}}
 .ph{padding:0;position:relative;aspect-ratio:1;background:var(--card);overflow:hidden;min-width:0}
@@ -74,7 +77,7 @@ h1.app{font:400 28px/1.1 "Pirata One","Cormorant Garamond",serif;letter-spacing:
     <div class="shelf" id="cshelf"></div>
   </div>
   <div id="home">
-    <div class="searchrow" id="hsearch" hidden><input type="search" id="hfind" placeholder="Название или тег"><button id="hfavbtn" class="square" aria-label="Избранное"></button><button id="htagbtn" class="square" aria-label="Теги"></button></div>
+    <div class="searchrow" id="hsearch" hidden><input type="search" id="hfind" placeholder="Название, автор или тег"><button id="hfavbtn" class="square" aria-label="Избранное"></button><button id="htagbtn" class="square" aria-label="Теги"></button></div>
     <div class="bar" id="hbar"></div>
     <div class="bar" id="htags"></div>
     <div id="shelf" class="shelf"></div>
@@ -212,7 +215,7 @@ time:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',edit:'M4 20l4-1L19 8l-3-3L5 1
 series:'M5 4h4v16H5zM11 4h4v16h-4zM17 5l3-.5 2 15-3 .500z',book:'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
 look:'M12 3a9 9 0 100 18c2 0 1-3 2-4s7 1 7-5-4-9-9-9zM7.500 11h.01M10 7h.01M15 7.500h.01',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
 shrink:'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',lock:'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4',copy:'M8 8h12v12H8zM16 8V4H4v12h4',
-image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01',ref:'M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 100 8 4 4 0 000-8z',ext:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'};
+image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01',author:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c0-4 4-6 8-6s8 2 8 6',ref:'M12 3v4M12 17v4M3 12h4M17 12h4M12 8a4 4 0 100 8 4 4 0 000-8z',ext:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6'};
 const icon=name=>{const t=document.createElement('template');t.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICONS[name]+'"/></svg>';return t.content.firstChild};
 /* a button with an icon; only:true hides the text but keeps it as the label */
 function btn(label,name,onclick,opt={}){
@@ -221,7 +224,7 @@ function btn(label,name,onclick,opt={}){
   return b;
 }
 const setBtn=(b,label,name)=>{b.replaceChildren(icon(name),el('span',{textContent:label}))};
-const MENU={rename:'edit',tags:'tags',ablur:'blur',fav:'fav',series:'series',unread:'book',move:'move',export:'download',remove:'trash',look:'look',compress:'shrink',sort:'sort',blur:'blur',grid:'grid',pin:'lock',dups:'copy',backup:'download',restore:'upload',album:'image',ref:'ref',manga:'book'};
+const MENU={author:'author',rename:'edit',tags:'tags',ablur:'blur',fav:'fav',series:'series',unread:'book',move:'move',export:'download',remove:'trash',look:'look',compress:'shrink',sort:'sort',blur:'blur',grid:'grid',pin:'lock',dups:'copy',backup:'download',restore:'upload',album:'image',ref:'ref',manga:'book'};
 const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids.filter(Boolean));return e};
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
 let db,assets,downloads,base,albums=[],items=[],cur=null,unsub=null,busy=false,stop=false;
@@ -233,6 +236,8 @@ let compress=ls('cn.compress')!=='0';
 const LOOKS={'':'Готическая',blood:'Кровавая луна',crypt:'Склеп',forest:'Ведьмин лес',grimoire:'Гримуар'};
 const look=v=>{document.documentElement.dataset.look=v;ls('cn.look',v)};look(ls('cn.look')||'');
 const src=id=>'drive-blob/'+id;
+const small=id=>src(id)+'?w=360'; /* a light copy for grids, where the storage can make one */
+const thumb=it=>it.th?src(it.th):small(it.a);
 const SECTIONS={album:'Фото',ref:'Референсы',manga:'Манга'};
 const SORTS={new:'Сначала новые',name:'По названию',created:'По дате создания'};
 const uniq=l=>[...new Set(l)].sort((a,b)=>a.localeCompare(b));
@@ -419,10 +424,22 @@ function cover(a){
 let hseq=0,openSer='',closeSer=()=>{};const cache=new Map();
 const byName=(a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true});
 const volumes=name=>albums.filter(a=>a.kind==='manga'&&a.series===name).sort(byName);
+let openAut='',closeAut=()=>{};
+/* a series has one author, so a volume without its own takes the one of its series */
+const authorOf=a=>a.kind!=='manga'?'':a.author||(a.series&&albums.find(x=>x.kind==='manga'&&x.series===a.series&&x.author)?.author)||'';
+const worksOf=name=>albums.filter(a=>authorOf(a)===name).sort(byName);
+function openAuthor(name){
+  leaveFor();
+  openAut=name;$('scroll').scrollTop=0;
+  closeAut=layer(()=>{openAut='';homeHeader();renderHome()});
+  homeHeader();renderHome();
+}
+const leaveFor=()=>{if(cur)closeAlbum();closeSer();closeAut()};
 function homeHeader(){
+  const sub=openSer||openAut;
   setBtn($('add'),cat?'Тайтл':'Альбом','plus');
-  $('up').hidden=!openSer;$('logo').hidden=!!openSer;$('add').hidden=!!openSer;
-  $('htitle').className=openSer?'':'app';$('htitle').textContent=openSer||'MoonCrow';
+  $('up').hidden=!sub;$('logo').hidden=!!sub;$('add').hidden=!!sub;
+  $('htitle').className=sub?'':'app';$('htitle').textContent=sub||'MoonCrow';
 }
 function openSeries(name){
   openSer=name;$('scroll').scrollTop=0;
@@ -437,31 +454,34 @@ const chip=(textContent,on,onclick)=>{const b=el('button',{textContent,className
 const ORDER={new:(a,b)=>(b.updated||0)-(a.updated||0),name:(a,b)=>a.name.localeCompare(b.name,'ru',{numeric:true}),created:(a,b)=>(b.created||b.updated||0)-(a.created||a.updated||0)};
 async function renderHome(){
   if(cur)return;
-  $('tabs').hidden=!!openSer;$('tabs').replaceChildren(...Object.entries(CATS).map(([k,t])=>chip(t,cat===k,()=>switchTab(k))));
+  const inside=!!(openSer||openAut);
+  $('tabs').hidden=inside;$('tabs').replaceChildren(...Object.entries(CATS).map(([k,t])=>chip(t,cat===k,()=>switchTab(k))));
   $('home').hidden=!!cat;$('catalog').hidden=!cat;
   if(cat){++hseq;renderCatalog();return}
   const seq=++hseq,q=norm($('hfind').value),tags=allTags(),sel=[...htags].filter(t=>tags.includes(t));
   htags.clear();sel.forEach(t=>htags.add(t));
   if(openSer&&!volumes(openSer).length){closeSer();return}
-  $('hsearch').hidden=$('hbar').hidden=!albums.length||!!openSer;$('htags').hidden=!!openSer;$('htagbtn').hidden=!tags.length;
+  if(openAut&&!openSer&&!worksOf(openAut).length){closeAut();return}
+  $('hsearch').hidden=$('hbar').hidden=!albums.length||inside;$('htags').hidden=inside;$('htagbtn').hidden=!tags.length;
   $('hbar').replaceChildren(...[['','Все'],['manga','Манга'],['ref','Референсы'],['album','Фото']].map(([k,t])=>chip(t,section===k,()=>{section=k;renderHome()})));
   $('hfavbtn').classList.toggle('on',hfav);$('hfavbtn').ariaPressed=hfav;
   $('htags').replaceChildren(...sel.map(t=>chip('#'+t+'  ✕',true,()=>{htags.delete(t);renderHome()})));
   const own=a=>[...(a.tags||[]),...(a.itemTags||[])];
   const pool=albums.filter(a=>!section||a.kind===section).sort(ORDER[sort]);
-  const fits=a=>sel.every(t=>own(a).includes(t))&&(!q||(a.name+' '+(a.series||'')).toLowerCase().includes(q)||own(a).some(t=>t.includes(q)));
-  const list=openSer?volumes(openSer):pool.filter(a=>fits(a)&&(!hfav||a.fav));
+  const fits=a=>sel.every(t=>own(a).includes(t))&&(!q||(a.name+' '+(a.series||'')+' '+authorOf(a)).toLowerCase().includes(q)||own(a).some(t=>t.includes(q)));
+  const list=openSer?volumes(openSer):openAut?worksOf(openAut):pool.filter(a=>fits(a)&&(!hfav||a.fav));
   const tile=a=>el('button',{className:'tile',onclick:()=>openAlbum(a.id)},cover(a),el('b',{textContent:a.name}),el('small',{textContent:SECTIONS[a.kind]+' · '+(a.count||0)+' '+(a.kind==='manga'?'стр.':'фото')}));
-  const group=!openSer&&!sel.length&&!q&&!hfav,seen=new Set();
+  const group=!openSer&&(openAut||(!sel.length&&!q&&!hfav)),seen=new Set();
+  const signed=(node,name)=>!name||openAut?node:el('div',{className:'tilebox'},node,el('button',{className:'author',textContent:name,title:'Все тайтлы автора',onclick:()=>openAuthor(name)}));
   $('shelf').replaceChildren(...list.flatMap(a=>{
-    if(!group||a.kind!=='manga'||!a.series)return[tile(a)];
+    if(!group||a.kind!=='manga'||!a.series)return[signed(tile(a),authorOf(a))];
     if(seen.has(a.series))return[];seen.add(a.series);
     const v=volumes(a.series),first=v[0],c=cover({...first,fav:v.some(x=>x.fav),done:v.every(x=>x.done),last:0});
     if(v.some(x=>blurred(x,x.kind)))c.classList.add('blurred');
-    return[el('button',{className:'tile',onclick:()=>openSeries(a.series)},c,el('b',{textContent:a.series}),el('small',{textContent:'Серия · '+v.length+' '+plural(v.length,'том','тома','томов')}))];
+    return[signed(el('button',{className:'tile',onclick:()=>openSeries(a.series)},c,el('b',{textContent:a.series}),el('small',{textContent:'Серия · '+v.length+' '+plural(v.length,'том','тома','томов')})),authorOf(a))];
   }));
   const found=[];
-  if(!openSer&&(sel.length||q||hfav))try{
+  if(!inside&&(sel.length||q||hfav))try{
     for(const a of pool){
       if(hfav?!a.favs:!(a.itemTags||[]).length)continue;
       for(const it of await itemsOf(a.id)){
@@ -475,7 +495,7 @@ async function renderHome(){
   $('hplay').hidden=!found.length;
   $('hplay').replaceChildren(btn('Слайд-шоу','slides',()=>play(found.map(f=>f.it),true)),btn('Случайное','dice',()=>play(found.map(f=>f.it),false)));
   $('htitle2').hidden=!found.length;$('htitle2').textContent=hfav?'Избранные фото и страницы':'Найденные фото';
-  $('hgrid').replaceChildren(...found.map(({a,it})=>el('button',{className:'ph'+(blurred(a,a.kind)?' blurred':''),onclick:()=>openAlbum(a.id,sel.filter(x=>(it.tags||[]).includes(x)),it.id)},el('img',{src:src(it.th||it.a),alt:it.name,loading:'lazy'}))));
+  $('hgrid').replaceChildren(...found.map(({a,it})=>el('button',{className:'ph'+(blurred(a,a.kind)?' blurred':''),onclick:()=>openAlbum(a.id,sel.filter(x=>(it.tags||[]).includes(x)),it.id)},el('img',{decoding:'async',src:thumb(it),alt:it.name,loading:'lazy'}))));
   $('note').hidden=list.length>0||found.length>0;
   $('note').textContent=albums.length?'Ничего не найдено.':'Здесь пока пусто. Нажми «+ Альбом», чтобы начать.';
 }
@@ -503,12 +523,19 @@ function renderAlbum(){
   $('find').hidden=manga||!items.length;
   $('abar').classList.toggle('selbar',selecting);
   if(a.tags?.length&&!selecting)$('abar').append(el('span',{className:'meta line',textContent:a.tags.map(t=>'#'+t).join(' ')}));
+  /* series and author under the tags, each a button that opens its page */
+  if(manga&&!selecting){
+    const by=authorOf(a),links=[];
+    if(a.series)links.push(btn('Серия: '+a.series,'series',()=>{const s=a.series;leaveFor();openSeries(s)}));
+    if(by)links.push(btn('Автор: '+by,'author',()=>openAuthor(by)));
+    if(links.length)$('abar').append(el('div',{className:'links'},...links));
+  }
   $('tags').replaceChildren(...all.map(t=>chip('#'+t,tagf.has(t),()=>{tagf.has(t)?tagf.delete(t):tagf.add(t);renderAlbum()})));
   const list=shown();
   $('grid').className='grid'+(manga?' manga':'');
   const old=new Map([...$('grid').children].map(n=>[n.dataset.id,n]));
   $('grid').replaceChildren(...list.map((it,n)=>{
-    const b=old.get(it.id)||el('button',{className:'ph'},el('img',{src:src(it.th||it.a),alt:it.name,loading:'lazy',decoding:'async'}),manga?el('i'):null);
+    const b=old.get(it.id)||el('button',{className:'ph'},el('img',{src:thumb(it),alt:it.name,loading:'lazy',decoding:'async'}),manga?el('i'):null);
     b.dataset.id=it.id;if(manga)b.querySelector('i').textContent=n+1;
     b.querySelector('.fv')?.remove();if(it.fav)b.append(el('span',{className:'fv'},icon('fav')));
     b.classList.toggle('sel',picked.has(it.id));
@@ -794,7 +821,7 @@ async function findDuplicates(){
   const extra=dups.flatMap(g=>g.slice(1));
   const ok=await dialog('Дубликаты: '+extra.length,(box,end)=>{
     box.append(el('p',{className:'meta',textContent:'Из каждой группы останется одна копия, её теги объединятся с тегами удалённых.'}));
-    for(const g of dups)box.append(el('div',{className:'chips'},...g.map(({a,it},n)=>{const f=el('figure',{},el('img',{src:src(it.th||it.a),alt:it.name}),el('figcaption',{className:'meta',textContent:(n?'✕ ':'✓ ')+a.name}));f.style.cssText='margin:0;width:88px';f.firstChild.style.cssText='width:88px;height:88px;object-fit:cover';return f})));
+    for(const g of dups)box.append(el('div',{className:'chips'},...g.map(({a,it},n)=>{const f=el('figure',{},el('img',{src:thumb(it),alt:it.name}),el('figcaption',{className:'meta',textContent:(n?'✕ ':'✓ ')+a.name}));f.style.cssText='margin:0;width:88px';f.firstChild.style.cssText='width:88px;height:88px;object-fit:cover';return f})));
     box.append(el('button',{className:'pill',textContent:'Удалить лишние ('+extra.length+')',onclick:()=>end(true)}),el('button',{textContent:'Отмена',onclick:()=>end(null)}));
   });
   if(!ok)return;
@@ -990,7 +1017,7 @@ $('add').onclick=async()=>{
   const name=await ask('Название','','Создать');if(!name)return;
   try{const r=aref();await r.set({name,kind,count:0,cover:'',created:Date.now(),updated:Date.now()});albums=albums.filter(a=>a.id!==r.id).concat({id:r.id,name,kind,count:0,cover:''});openAlbum(r.id)}catch(e){fail(e)}
 };
-$('up').onclick=()=>cur?closeAlbum():closeSer();
+$('up').onclick=()=>cur?closeAlbum():openSer?closeSer():closeAut();
 $('find').oninput=renderAlbum;
 $('cfind').oninput=renderCatalog;
 $('ctagbtn').onclick=async()=>{
@@ -1019,7 +1046,7 @@ $('menu').onclick=async()=>{
   let usage='';
   if(assets)try{const u=(await assets.list()).usage;usage='Занято '+mb(u.bytes)+' из '+mb(u.maxBytes??u.max_bytes??1073741824)+' · файлов: '+u.files}catch{}
   const a=album();
-  const opts=a?[['rename','Переименовать альбом'],['tags','Теги альбома'],['ablur','Размытие обложки: '+BLURS[a.blur||'']],['fav',a.fav?'★ Убрать из избранного':'☆ В избранное'],...(a.kind==='manga'?[['series',a.series?'Серия: '+a.series:'Добавить в серию'],['unread',a.done||a.last>0?'Сбросить прогресс чтения':'Отметить прочитанной']]:[['move',a.kind==='ref'?'Перенести в «Фото»':'Перенести в «Референсы»']]),['export','Скачать альбом (.zip)'],['remove','Удалить альбом']]:[];
+  const opts=a?[['rename','Переименовать альбом'],['tags','Теги альбома'],['ablur','Размытие обложки: '+BLURS[a.blur||'']],['fav',a.fav?'★ Убрать из избранного':'☆ В избранное'],...(a.kind==='manga'?[['author',authorOf(a)?'Автор: '+authorOf(a):'Добавить автора'],['series',a.series?'Серия: '+a.series:'Добавить в серию'],['unread',a.done||a.last>0?'Сбросить прогресс чтения':'Отметить прочитанной']]:[['move',a.kind==='ref'?'Перенести в «Фото»':'Перенести в «Референсы»']]),['export','Скачать альбом (.zip)'],['remove','Удалить альбом']]:[];
   if(!a)opts.push(['look','Оформление: '+LOOKS[document.documentElement.dataset.look]],['compress','Сжимать большие фото: '+(compress?'да':'нет')],['sort','Сортировка: '+SORTS[sort]],['blur','Размытие обложек'],['grid','Размер сетки: '+GRIDS[gridKey()][0]],['pin',settings.pin?'Изменить или убрать PIN':'Поставить PIN'],['dups','Найти дубликаты'],['backup','Полная копия галереи'],['restore','Восстановить из копии']);
   const v=await choose(a?a.name:'MoonCrow',opts,usage);
   try{
@@ -1036,6 +1063,14 @@ $('menu').onclick=async()=>{
     if(v==='grid'){const k=await choose('Размер сетки',Object.entries(GRIDS).map(([k,g])=>[k,(k===gridKey()?'✓ ':'')+g[0]]));if(k)grid(k)}
     if(v==='pin')await changePin();
     if((v==='dups'||v==='backup'||v==='restore')&&!busy){if(v==='dups')await findDuplicates();if(v==='backup')await backup();if(v==='restore')await dialog('Восстановление',(box,end)=>box.append(el('p',{textContent:'Выбери все части копии. То, что уже есть в галерее, повторно не добавится.'}),el('button',{className:'pill',textContent:'Выбрать файлы',onclick:()=>{$('restore').click();end(true)}})))}
+    if(v==='author'){
+      const now=authorOf(a),names=uniq(albums.map(authorOf).filter(Boolean)).sort((x,y)=>x.localeCompare(y,'ru'));
+      const k=await choose('Автор',[...names.map(n=>['a:'+n,(n===now?'✓ ':'')+n]),['new','+ Новый автор'],...(now?[['off','Убрать автора']]:[])]);
+      if(k){const author=k==='new'?await ask('Имя автора','','Сохранить'):k==='off'?'':k.slice(2);
+        if(author!==null&&(author||k==='off')){
+          for(const x of a.series?volumes(a.series):[a])await aref(x.id).update({author});
+          renderAlbum();toast(author?'Автор сохранён':'Автор убран')}}
+    }
     if(v==='series'){
       const names=uniq(albums.filter(x=>x.kind==='manga'&&x.series).map(x=>x.series));
       const k=await choose('Серия',[...names.map(n=>['s:'+n,(n===a.series?'✓ ':'')+n]),['new','+ Новая серия'],...(a.series?[['off','Убрать из серии']]:[])]);

@@ -161,8 +161,8 @@ const collection=path=>({
     collection:s=>collection(path+'/'+id+'/'+s)}},
   async get(){const c=await col(path);if(!c.synced||Date.now()-c.checked>15000){try{await sync(c)}catch(e){if(e.code!=='unavailable'||!c.fileId)throw e}}return snap(c)},
   onSnapshot(cb,fail){
-    const l={cb};let c;let off=false;
-    col(path).then(x=>{if(off)return;c=x;c.ls.add(l);if(c.fileId||c.synced)cb(snap(c));sync(c).then(()=>{if(!off&&c.synced)cb(snap(c))}).catch(e=>{if(!(e.code==='unavailable'&&c.fileId))fail&&fail(e)})});
+    let got=false,c,off=false;const l={cb:v=>{got=true;cb(v)}};
+    col(path).then(x=>{if(off)return;c=x;c.ls.add(l);if(c.fileId||c.synced)l.cb(snap(c));sync(c).then(()=>{if(!off&&!got)l.cb(snap(c))}).catch(e=>{if(!(e.code==='unavailable'&&c.fileId))fail&&fail(e)})});
     return()=>{off=true;c?.ls.delete(l)};
   }
 });
@@ -184,7 +184,7 @@ const assets={
   async upload(blob){const r=await create({name:'mc-'+newId(),appProperties:{mc:'file'}},blob);
     try{await(await caches.open('mc-files')).put('drive-blob/'+r.id,new Response(blob,{headers:{'content-type':blob.type}}))}catch{}
     return{id:r.id}},
-  async delete(id){await(await caches.open('mc-files')).delete('drive-blob/'+id);await trash(id)},
+  async delete(id){for(const n of ['mc-files','mc-thumbs'])await(await caches.open(n)).delete('drive-blob/'+id);await trash(id)},
   async list(){
     const [files,about]=await Promise.all([list(has('mc','file')),json(API+'about?fields=storageQuota')]);
     const q=about.storageQuota;return{usage:{files:files.length,bytes:+q.usage,maxBytes:+(q.limit||q.usage)}};
