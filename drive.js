@@ -1,0 +1,202 @@
+/* Google Drive storage with the same small interface the gallery already uses */
+window.MC=(()=>{
+const CLIENT_ID='';
+const SCOPE='https://www.googleapis.com/auth/drive.file';
+const API='https://www.googleapis.com/drive/v3/',UP='https://www.googleapis.com/upload/drive/v3/files';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+const clientId=()=>CLIENT_ID||ls('mc.cid')||'';
+const err=(code,msg)=>Object.assign(new Error(msg||code),{code});
+
+/* ---- sign in ---- */
+let token=null,expires=0,waiting=null,done=null,client=null,expTimer=0;
+try{const t=JSON.parse(ls('mc.token'));if(t&&t.e>Date.now()+60000){token=t.t;expires=t.e}}catch{}
+const box=()=>document.getElementById('gbox');
+const say=m=>{document.getElementById('gmsg').textContent=m};
+async function shareToken(){const c=await caches.open('mc-auth');await c.put('token',new Response(token||''))}
+const gis=()=>new Promise((ok,no)=>{if(window.google?.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('нет связи с Google'))};document.head.append(s)});
+function needLogin(){
+  if(waiting)return waiting;
+  token=null;
+  waiting=new Promise(r=>done=r);
+  box().hidden=false;document.getElementById('gcid').hidden=!!CLIENT_ID;document.getElementById('gcid').value=ls('mc.cid')||'';
+  gis().catch(()=>say('Нет связи с Google. Проверь интернет.'));
+  return waiting;
+}
+async function signIn(){
+  const typed=document.getElementById('gcid').value.trim();if(!CLIENT_ID&&typed)ls('mc.cid',typed);
+  if(!clientId())return say('Вставь Client ID из Google Cloud.');
+  say('');
+  try{
+    if(!window.google?.accounts){await gis();return say('Готово, нажми ещё раз.')}
+    client=google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:SCOPE,
+      callback:async r=>{
+        if(r.error||!r.access_token)return say('Вход не выполнен: '+(r.error||'нет доступа'));
+        if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return say('Нужно отметить доступ к файлам приложения на Диске.');
+        token=r.access_token;expires=Date.now()+(r.expires_in-60)*1000;ls('mc.token',JSON.stringify({t:token,e:expires}));
+        await shareToken();watch();box().hidden=true;const d=done;waiting=done=null;d&&d();
+        document.querySelectorAll('img[src^="drive-blob/"]').forEach(i=>{if(i.complete&&!i.naturalWidth)i.src=i.src});
+        syncAll();
+      },
+      error_callback:e=>say(e.type==='popup_closed'?'Окно входа закрыто.':'Не открылось окно входа.')});
+    client.requestAccessToken();
+  }catch(e){say(e.message)}
+}
+function watch(){clearTimeout(expTimer);if(token)expTimer=setTimeout(()=>needLogin(),Math.max(0,expires-Date.now()))}
+
+async function call(url,opt={}){
+  for(;;){
+    if(!token||Date.now()>expires){if(!navigator.onLine)throw err('unavailable','нет сети');await needLogin()}
+    let r;try{r=await fetch(url,{...opt,headers:{...opt.headers,Authorization:'Bearer '+token},cache:'no-store'})}catch{throw err('unavailable','нет сети')}
+    if(r.status===401){token=null;await needLogin();continue}
+    if(r.ok)return r;
+    const text=await r.text().catch(()=>'');
+    if(r.status===404)throw err('not_found');
+    if(/storageQuotaExceeded/.test(text))throw err('quota_exceeded');
+    if(r.status===429||r.status>=500||/ateLimitExceeded/.test(text))throw err('unavailable','Google занят, попробуй ещё раз');
+    console.error(text);throw err('drive','ошибка Google Диска '+r.status);
+  }
+}
+const json=async(u,o)=>(await call(u,o)).json();
+async function list(q){
+  const out=[];let page='';
+  do{const r=await json(API+'files?pageSize=1000&spaces=drive&fields=nextPageToken,files(id,version,size,appProperties,createdTime)&q='+encodeURIComponent(q+' and trashed=false')+(page?'&pageToken='+page:''));out.push(...r.files);page=r.nextPageToken}while(page);
+  return out;
+}
+const has=(k,v)=>`appProperties has { key='${k}' and value='${v}' }`;
+const trash=id=>call(API+'files/'+id,{method:'PATCH',headers:{'content-type':'application/json'},body:'{"trashed":true}'});
+
+let folder=null;
+function getFolder(){
+  return folder||=(async()=>{
+    const found=await list(has('mc','folder'));
+    if(found.length)return found.sort((a,b)=>a.createdTime.localeCompare(b.createdTime))[0].id;
+    return (await json(API+'files?fields=id',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:'MoonCrow',mimeType:'application/vnd.google-apps.folder',appProperties:{mc:'folder'}})})).id;
+  })().catch(e=>{folder=null;throw e});
+}
+async function create(meta,blob){
+  meta.parents=[await getFolder()];
+  if(blob.size<=4e6){
+    const b='mc'+Math.random().toString(36).slice(2);
+    const body=new Blob([`--${b}\r\ncontent-type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${b}\r\ncontent-type: ${blob.type||'application/octet-stream'}\r\n\r\n`,blob,`\r\n--${b}--`]);
+    return json(UP+'?uploadType=multipart&fields=id,version',{method:'POST',headers:{'content-type':'multipart/related; boundary='+b},body});
+  }
+  const s=await call(UP+'?uploadType=resumable&fields=id,version',{method:'POST',headers:{'content-type':'application/json; charset=UTF-8','x-upload-content-type':blob.type},body:JSON.stringify(meta)});
+  return json(s.headers.get('location'),{method:'PUT',body:blob});
+}
+
+/* ---- documents: one JSON file per collection ---- */
+const cols=new Map();
+let idb;
+const store=new Promise(ok=>{const q=indexedDB.open('mooncrow',1);q.onupgradeneeded=()=>q.result.createObjectStore('cols');q.onsuccess=()=>{idb=q.result;ok()};q.onerror=()=>ok()});
+const cached=p=>new Promise(ok=>{if(!idb)return ok();const q=idb.transaction('cols').objectStore('cols').get(p);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()});
+const remember=c=>{if(idb)idb.transaction('cols','readwrite').objectStore('cols').put({docs:c.docs,fileId:c.fileId,version:c.version},c.path)};
+async function col(path){
+  await store;
+  let c=cols.get(path);
+  if(!c){c={path,docs:{},fileId:null,version:null,synced:false,checked:0,ops:[],ls:new Set(),chain:Promise.resolve()};cols.set(path,c);
+    c.ready=cached(path).then(s=>{if(s)Object.assign(c,s)})}
+  await c.ready;return c;
+}
+const serial=(c,f)=>{const p=c.chain.then(f);c.chain=p.catch(()=>{});return p};
+const snap=c=>{const docs=Object.entries(c.docs).map(([id,d])=>({id,exists:true,data:()=>structuredClone(d)}));return{docs,size:docs.length,metadata:{fromCache:!c.synced}}};
+const emit=c=>c.ls.forEach(l=>{try{l.cb(snap(c))}catch(e){console.error(e)}});
+/* bring c up to date with Drive; returns true when something changed */
+async function pull(c,meta){
+  /* a known file is asked for by id: Drive's search can lag behind a fresh upload */
+  if(!meta&&c.fileId){
+    try{const m=await json(API+'files/'+c.fileId+'?fields=id,version,trashed');if(!m.trashed)meta=m}catch(e){if(e.code!=='not_found')throw e}
+    if(!meta){c.fileId=c.version=null;meta=undefined}
+  }
+  if(!meta){
+    const f=await list(has('mc','db')+' and '+has('col',c.path));
+    meta=f.sort((a,b)=>a.createdTime.localeCompare(b.createdTime))[0]||null;
+  }
+  let changed=!c.synced;
+  if(!meta){if(Object.keys(c.docs).length)changed=true;c.docs={};c.fileId=c.version=null}
+  else if(meta.id!==c.fileId||meta.version!==c.version){
+    c.docs=await json(API+'files/'+meta.id+'?alt=media');c.fileId=meta.id;c.version=meta.version;changed=true;
+  }
+  c.synced=true;c.checked=Date.now();if(changed)remember(c);return changed;
+}
+const sync=(c,meta)=>serial(c,async()=>{if(await pull(c,meta))emit(c)});
+function write(path,op){
+  return new Promise(async(ok,no)=>{
+    const c=await col(path);c.ops.push({...op,ok,no});
+    if(c.ops.length>1)return;
+    serial(c,async()=>{
+      await null;
+      let ops=[];
+      try{
+        await pull(c);
+        ops=c.ops.splice(0);
+        const docs={...c.docs},good=[];
+        for(const o of ops){
+          if(o.type==='set')docs[o.id]=o.data;
+          else if(o.type==='delete')delete docs[o.id];
+          else if(docs[o.id])docs[o.id]={...docs[o.id],...o.data};
+          else{o.no(err('not_found','запись не найдена'));continue}
+          good.push(o);
+        }
+        if(!Object.keys(docs).length&&path.endsWith('/items')){
+          if(c.fileId)await trash(c.fileId).catch(e=>{if(e.code!=='not_found')throw e});
+          c.fileId=c.version=null;
+        }else{
+          const body=new Blob([JSON.stringify(docs)],{type:'application/json'});
+          const r=c.fileId?await json(UP+'/'+c.fileId+'?uploadType=media&fields=id,version',{method:'PATCH',headers:{'content-type':'application/json'},body})
+            :await create({name:'db '+path.replace(/\//g,' ')+'.json',appProperties:{mc:'db',col:path}},body);
+          c.fileId=r.id;c.version=r.version;
+        }
+        c.docs=docs;remember(c);emit(c);good.forEach(o=>o.ok());
+      }catch(e){[...ops,...c.ops.splice(0)].forEach(o=>o.no(e))}
+    });
+  });
+}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const collection=path=>({
+  doc(id=newId()){return{id,
+    set:v=>write(path,{type:'set',id,data:structuredClone(v)}),
+    update:v=>write(path,{type:'update',id,data:structuredClone(v)}),
+    delete:()=>write(path,{type:'delete',id}),
+    collection:s=>collection(path+'/'+id+'/'+s)}},
+  async get(){const c=await col(path);if(!c.synced||Date.now()-c.checked>15000){try{await sync(c)}catch(e){if(e.code!=='unavailable'||!c.fileId)throw e}}return snap(c)},
+  onSnapshot(cb,fail){
+    const l={cb};let c;let off=false;
+    col(path).then(x=>{if(off)return;c=x;c.ls.add(l);if(c.fileId||c.synced)cb(snap(c));sync(c).then(()=>{if(!off&&c.synced)cb(snap(c))}).catch(e=>{if(!(e.code==='unavailable'&&c.fileId))fail&&fail(e)})});
+    return()=>{off=true;c?.ls.delete(l)};
+  }
+});
+let syncing=false;
+async function syncAll(){
+  if(syncing||!token||!navigator.onLine)return;syncing=true;
+  try{
+    const watched=[...cols.values()].filter(c=>c.ls.size);if(!watched.length)return;
+    const files=(await list(has('mc','db'))).sort((a,b)=>a.createdTime.localeCompare(b.createdTime));
+    for(const c of watched)if(!c.ops.length)await sync(c,files.find(f=>f.appProperties?.col===c.path));
+  }catch(e){console.warn(e)}finally{syncing=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});
+addEventListener('online',syncAll);
+setInterval(()=>{if(!document.hidden)syncAll()},30000);
+
+/* ---- files ---- */
+const assets={
+  async upload(blob){const r=await create({name:'mc-'+newId(),appProperties:{mc:'file'}},blob);
+    try{await(await caches.open('mc-files')).put('drive-blob/'+r.id,new Response(blob,{headers:{'content-type':blob.type}}))}catch{}
+    return{id:r.id}},
+  async delete(id){await(await caches.open('mc-files')).delete('drive-blob/'+id);await trash(id)},
+  async list(){
+    const [files,about]=await Promise.all([list(has('mc','file')),json(API+'about?fields=storageQuota')]);
+    const q=about.storageQuota;return{usage:{files:files.length,bytes:+q.usage,maxBytes:+(q.limit||q.usage)}};
+  }
+};
+const downloads={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
+
+const start=(async()=>{
+  if(!('serviceWorker' in navigator))throw new Error('браузер не подходит');
+  await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener('controllerchange',r,{once:true});setTimeout(r,3000)});
+  navigator.storage?.persist?.();
+  if(token){await shareToken();watch()}else if(navigator.onLine)await needLogin();
+})();
+return{signIn,use:async k=>{await start;return{db:{collection},assets,downloads,user:{id:async()=>'me'}}[k]}};
+})();
