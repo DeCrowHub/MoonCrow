@@ -90,16 +90,20 @@ const cols=new Map();
 let idb;
 const store=new Promise(ok=>{const q=indexedDB.open('mooncrow',1);q.onupgradeneeded=()=>q.result.createObjectStore('cols');q.onsuccess=()=>{idb=q.result;ok()};q.onerror=()=>ok()});
 const cached=p=>new Promise(ok=>{if(!idb)return ok();const q=idb.transaction('cols').objectStore('cols').get(p);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()});
-const remember=c=>{if(idb)idb.transaction('cols','readwrite').objectStore('cols').put({docs:c.docs,fileId:c.fileId,version:c.version},c.path)};
+const remember=c=>new Promise(ok=>{if(!idb)return ok(false);
+  try{const t=idb.transaction('cols','readwrite');t.objectStore('cols').put({docs:c.docs,fileId:c.fileId,version:c.version,ops:c.ops},c.path);t.oncomplete=()=>ok(true);t.onerror=t.onabort=()=>ok(false)}catch{ok(false)}});
 async function col(path){
   await store;
   let c=cols.get(path);
-  if(!c){c={path,docs:{},fileId:null,version:null,synced:false,checked:0,ops:[],ls:new Set(),chain:Promise.resolve()};cols.set(path,c);
+  if(!c){c={path,docs:{},fileId:null,version:null,synced:false,checked:0,ops:[],ls:new Set(),chain:Promise.resolve(),queued:false,retry:0};cols.set(path,c);
     c.ready=cached(path).then(s=>{if(s)Object.assign(c,s)})}
   await c.ready;return c;
 }
 const serial=(c,f)=>{const p=c.chain.then(f);c.chain=p.catch(()=>{});return p};
-const snap=c=>{const docs=Object.entries(c.docs).map(([id,d])=>({id,exists:true,data:()=>structuredClone(d)}));return{docs,size:docs.length,metadata:{fromCache:!c.synced}}};
+/* what the app sees: the copy from Drive with the changes still on their way */
+const apply=(docs,ops)=>{const out={...docs};for(const o of ops){
+  if(o.type==='set')out[o.id]=o.data;else if(o.type==='delete')delete out[o.id];else if(out[o.id])out[o.id]={...out[o.id],...o.data}}return out};
+const snap=c=>{const docs=Object.entries(apply(c.docs,c.ops)).map(([id,d])=>({id,exists:true,data:()=>structuredClone(d)}));return{docs,size:docs.length,metadata:{fromCache:!c.synced}}};
 const emit=c=>c.ls.forEach(l=>{try{l.cb(snap(c))}catch(e){console.error(e)}});
 /* bring c up to date with Drive; returns true when something changed */
 async function pull(c,meta){
@@ -120,37 +124,46 @@ async function pull(c,meta){
   c.synced=true;c.checked=Date.now();if(changed)remember(c);return changed;
 }
 const sync=(c,meta)=>serial(c,async()=>{if(await pull(c,meta))emit(c)});
-function write(path,op){
-  return new Promise(async(ok,no)=>{
-    const c=await col(path);c.ops.push({...op,ok,no});
-    if(c.ops.length>1)return;
-    serial(c,async()=>{
-      await null;
-      let ops=[];
-      try{
-        await pull(c);
-        ops=c.ops.splice(0);
-        const docs={...c.docs},good=[];
-        for(const o of ops){
-          if(o.type==='set')docs[o.id]=o.data;
-          else if(o.type==='delete')delete docs[o.id];
-          else if(docs[o.id])docs[o.id]={...docs[o.id],...o.data};
-          else{o.no(err('not_found','запись не найдена'));continue}
-          good.push(o);
-        }
-        if(!Object.keys(docs).length&&path.endsWith('/items')){
-          if(c.fileId)await trash(c.fileId).catch(e=>{if(e.code!=='not_found')throw e});
-          c.fileId=c.version=null;
-        }else{
-          const body=new Blob([JSON.stringify(docs)],{type:'application/json'});
-          const r=c.fileId?await json(UP+'/'+c.fileId+'?uploadType=media&fields=id,version',{method:'PATCH',headers:{'content-type':'application/json'},body})
-            :await create({name:'db '+path.replace(/\//g,' ')+'.json',appProperties:{mc:'db',col:path}},body);
-          c.fileId=r.id;c.version=r.version;
-        }
-        c.docs=docs;remember(c);emit(c);good.forEach(o=>o.ok());
-      }catch(e){[...ops,...c.ops.splice(0)].forEach(o=>o.no(e))}
-    });
+/* A change is stored on the phone and shown at once; it travels to Drive right after,
+   many changes in one request, and is kept until Drive has it. */
+function flush(c){
+  if(c.queued)return c.chain;
+  c.queued=true;clearTimeout(c.retry);
+  return serial(c,async()=>{
+    c.queued=false;
+    if(!c.ops.length)return;
+    await pull(c);
+    const n=c.ops.length,docs=apply(c.docs,c.ops.slice(0,n));
+    if(!Object.keys(docs).length&&c.path.endsWith('/items')){
+      if(c.fileId)await trash(c.fileId).catch(e=>{if(e.code!=='not_found')throw e});
+      c.fileId=c.version=null;
+    }else{
+      const body=new Blob([JSON.stringify(docs)],{type:'application/json'});
+      const r=c.fileId?await json(UP+'/'+c.fileId+'?uploadType=media&fields=id,version',{method:'PATCH',headers:{'content-type':'application/json'},body})
+        :await create({name:'db '+c.path.replace(/\//g,' ')+'.json',appProperties:{mc:'db',col:c.path}},body);
+      c.fileId=r.id;c.version=r.version;
+    }
+    c.docs=docs;c.ops.splice(0,n);await remember(c);emit(c);
+    if(c.ops.length)flush(c).catch(()=>{});
+  }).catch(e=>{
+    c.queued=false;console.warn(e);
+    if(c.ops.length){c.retry=setTimeout(()=>flush(c).catch(()=>{}),10000);if(e.code!=='unavailable'&&typeof toast==='function')toast('Пока не сохранено на Диск: '+e.message)}
+    throw e;
   });
+}
+async function write(path,op){
+  const c=await col(path);
+  if(op.type==='update'&&!apply(c.docs,c.ops)[op.id])throw err('not_found','запись не найдена');
+  c.ops.push(op);
+  const kept=await remember(c);emit(c);
+  const sent=flush(c);
+  if(kept)sent.catch(()=>{});else await sent;
+}
+/* send what an earlier visit did not manage to */
+async function resume(){
+  await store;if(!idb)return;
+  const keys=await new Promise(ok=>{const q=idb.transaction('cols').objectStore('cols').getAllKeys();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])});
+  for(const k of keys){const c=await col(k);if(c.ops.length)flush(c).catch(()=>{})}
 }
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const collection=path=>({
@@ -176,7 +189,8 @@ async function syncAll(){
   }catch(e){console.warn(e)}finally{syncing=false}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAll()});
-addEventListener('online',syncAll);
+addEventListener('online',()=>{resume();syncAll()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)resume()});
 setInterval(()=>{if(!document.hidden)syncAll()},30000);
 
 /* ---- files ---- */
@@ -204,6 +218,7 @@ const start=(async()=>{
   if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener('controllerchange',r,{once:true});setTimeout(r,3000)});
   navigator.storage?.persist?.();
   if(token){await shareToken();watch()}else if(navigator.onLine)await needLogin();
+  if(token)resume();
 })();
 return{signIn,broke,again,use:async k=>{await start;return{db:{collection},assets,downloads,user:{id:async()=>'me'}}[k]}};
 })();

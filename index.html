@@ -50,7 +50,7 @@ button.author{padding:4px 0;border:0;background:none;color:var(--acc);font-size:
 #box .chips button{background:var(--panel);border:1px solid var(--line);border-radius:6px;font-size:14px;padding:6px 10px}#box .chips button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
 .cover{position:relative}.cover.blurred img,.ph.blurred img{filter:blur(2px);transform:scale(1.02)}
 .cover .read{position:absolute;left:0;right:0;bottom:0;height:5px;background:#000a}.cover .read div{height:100%;background:var(--acc)}
-.cover .done,.cover .star{position:absolute;background:#000c;color:#fff;font:12px/1 sans-serif;padding:5px 7px;border-radius:4px}.cover .done{left:6px;bottom:6px}.cover .star{right:6px;top:6px}
+.cover .star{position:absolute;background:#000c;color:#fff;font:12px/1 sans-serif;padding:5px 7px;border-radius:4px}.cover .star{right:6px;top:6px}
 .ph.sel{outline:3px solid var(--acc);outline-offset:-3px}.ph.sel::after{content:'✓';position:absolute;left:5px;top:5px;background:var(--acc);color:var(--on);border-radius:50%;width:22px;height:22px;font:14px/22px sans-serif;text-align:center}.ph .fv{position:absolute;right:3px;top:1px;color:#fff;text-shadow:0 0 4px #000}
 #lock{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}#lock input{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;width:200px;text-align:center;letter-spacing:.3em}
 .tabs{display:flex;gap:4px;margin-bottom:10px}.tabs button{flex:1;border-bottom:2px solid var(--line);color:var(--mute)}.tabs button.on{border-color:var(--acc);color:var(--ink);font-weight:500}
@@ -198,7 +198,7 @@ input[type=search],input[type=text]{border-radius:var(--r)}
 <button type="button" id="gretry" hidden onclick="location.reload()">Повторить</button>
 <button type="button" id="gagain" hidden onclick="MC.again()">Войти заново</button>
 <div id="gmsg" style="color:var(--mute);min-height:1.5em"></div></div>
-<script src="drive.js?v=3"></script>
+<script src="drive.js?v=4"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ICONS={
@@ -298,7 +298,7 @@ const ask=(title,value,ok)=>dialog(title,(box,end)=>{
   i.onkeydown=e=>{if(e.key==='Enter')end(i.value.trim())};
   box.append(i,el('button',{className:'pill',textContent:ok,onclick:()=>end(i.value.trim())}));i.focus()});
 const sure=(title,text,ok)=>dialog(title,(box,end)=>box.append(el('p',{textContent:text}),el('button',{className:'pill',textContent:ok,onclick:()=>end(true)}),el('button',{textContent:'Отмена',onclick:()=>end(null)})));
-const choose=(title,list,text)=>dialog(title,(box,end)=>{if(text)box.append(el('div',{className:'meta',textContent:text}));for(const [v,t] of list)box.append(MENU[v]?btn(t,MENU[v],()=>end(v),{className:'row'+(v==='remove'?' danger':'')}):el('button',{textContent:t,onclick:()=>end(v)}))});
+const choose=(title,list,text)=>dialog(title,(box,end)=>{if(text){const m=el('div',{className:'meta',textContent:text.then?'Считаю место…':text});box.append(m);text.then?.(t=>m.textContent=t)}for(const [v,t] of list)box.append(MENU[v]?btn(t,MENU[v],()=>end(v),{className:'row'+(v==='remove'?' danger':'')}):el('button',{textContent:t,onclick:()=>end(v)}))});
 
 /* tags */
 const norm=t=>t.trim().replace(/^#+/,'').toLowerCase();
@@ -416,8 +416,7 @@ function cover(a){
   if(a.fav)c.append(el('i',{className:'star'},icon('fav')));
   if(blurred(a,a.kind))c.classList.add('blurred');
   if(a.kind==='manga'){
-    if(a.done)c.append(el('i',{className:'done',textContent:'✓ прочитано'}));
-    else if(a.last>0&&a.count){const bar=el('div',{className:'read'},el('div'));bar.firstChild.style.width=Math.min(100,(a.last+1)/a.count*100)+'%';c.append(bar)}
+    if(a.last>0&&a.count){const bar=el('div',{className:'read'},el('div'));bar.firstChild.style.width=Math.min(100,(a.last+1)/a.count*100)+'%';c.append(bar)}
   }
   return c;
 }
@@ -476,7 +475,7 @@ async function renderHome(){
   $('shelf').replaceChildren(...list.flatMap(a=>{
     if(!group||a.kind!=='manga'||!a.series)return[signed(tile(a),authorOf(a))];
     if(seen.has(a.series))return[];seen.add(a.series);
-    const v=volumes(a.series),first=v[0],c=cover({...first,fav:v.some(x=>x.fav),done:v.every(x=>x.done),last:0});
+    const v=volumes(a.series),first=v[0],c=cover({...first,fav:v.some(x=>x.fav),last:0});
     if(v.some(x=>blurred(x,x.kind)))c.classList.add('blurred');
     return[signed(el('button',{className:'tile',onclick:()=>openSeries(a.series)},c,el('b',{textContent:a.series}),el('small',{textContent:'Серия · '+v.length+' '+plural(v.length,'том','тома','томов')})),authorOf(a))];
   }));
@@ -701,7 +700,8 @@ function build(){
 const star=()=>{const on=!!vlist[vi]?.fav;$('vfav').classList.toggle('on',on);$('vfav').ariaPressed=on};
 function bars(on){$('vtop').hidden=$('vbot').hidden=!on}
 const nextVolume=()=>{const a=album();if(!a?.series||a.kind!=='manga')return null;const v=volumes(a.series);return v[v.findIndex(x=>x.id===a.id)+1]||null};
-function label(){$('vnext').hidden=vi!==vlist.length-1||!nextVolume();star();$('vnum').textContent=(vi+1)+' / '+vlist.length;$('vrange').value=vi+1}
+function ahead(){for(const k of [vi,vi+1,vi+2,vi-1]){const img=$('strip').children[k]?.querySelector('img');if(img)img.loading='eager'}}
+function label(){ahead();$('vnext').hidden=vi!==vlist.length-1||!nextVolume();star();$('vnum').textContent=(vi+1)+' / '+vlist.length;$('vrange').value=vi+1}
 function go(n){vi=Math.max(0,Math.min(n,vlist.length-1));label();$('strip').children[vi]?.scrollIntoView({block:'start',inline:'start'})}
 $('strip').addEventListener('scroll',()=>{
   const s=$('strip');if(!s.children.length)return;
@@ -712,8 +712,7 @@ $('strip').addEventListener('scroll',()=>{
 },{passive:true});
 function savePlace(now){
   clearTimeout(saveT);const a=album(),n=items.findIndex(i=>i.id===vlist[vi]?.id);if(!a||a.kind!=='manga'||n<0)return;
-  const done=a.done||n===items.length-1;
-  const run=()=>{if(a.last!==n||!!a.done!==done)aref(a.id).update({last:n,done}).catch(fail)};
+  const run=()=>{if(a.last!==n)aref(a.id).update({last:n}).catch(fail)};
   now?run():saveT=setTimeout(run,1500);
 }
 addEventListener('keydown',e=>{if($('viewer').hidden||!$('modal').hidden)return;const f=mode()==='rtl'?-1:1;if(e.key==='ArrowRight')go(vi+f);if(e.key==='ArrowLeft')go(vi-f)});
@@ -1043,10 +1042,9 @@ $('htagbtn').onclick=async()=>{
   renderHome();
 };
 $('menu').onclick=async()=>{
-  let usage='';
-  if(assets)try{const u=(await assets.list()).usage;usage='Занято '+mb(u.bytes)+' из '+mb(u.maxBytes??u.max_bytes??1073741824)+' · файлов: '+u.files}catch{}
+  const usage=assets?assets.list().then(({usage:u})=>'Занято '+mb(u.bytes)+' из '+mb(u.maxBytes??u.max_bytes??1073741824)+' · файлов: '+u.files,()=>''):'';
   const a=album();
-  const opts=a?[['rename','Переименовать альбом'],['tags','Теги альбома'],['ablur','Размытие обложки: '+BLURS[a.blur||'']],['fav',a.fav?'★ Убрать из избранного':'☆ В избранное'],...(a.kind==='manga'?[['author',authorOf(a)?'Автор: '+authorOf(a):'Добавить автора'],['series',a.series?'Серия: '+a.series:'Добавить в серию'],['unread',a.done||a.last>0?'Сбросить прогресс чтения':'Отметить прочитанной']]:[['move',a.kind==='ref'?'Перенести в «Фото»':'Перенести в «Референсы»']]),['export','Скачать альбом (.zip)'],['remove','Удалить альбом']]:[];
+  const opts=a?[['rename','Переименовать альбом'],['tags','Теги альбома'],['ablur','Размытие обложки: '+BLURS[a.blur||'']],['fav',a.fav?'★ Убрать из избранного':'☆ В избранное'],...(a.kind==='manga'?[['author',authorOf(a)?'Автор: '+authorOf(a):'Добавить автора'],['series',a.series?'Серия: '+a.series:'Добавить в серию'],...(a.last>0?[['unread','Сбросить прогресс чтения']]:[])]:[['move',a.kind==='ref'?'Перенести в «Фото»':'Перенести в «Референсы»']]),['export','Скачать альбом (.zip)'],['remove','Удалить альбом']]:[];
   if(!a)opts.push(['look','Оформление: '+LOOKS[document.documentElement.dataset.look]],['compress','Сжимать большие фото: '+(compress?'да':'нет')],['sort','Сортировка: '+SORTS[sort]],['blur','Размытие обложек'],['grid','Размер сетки: '+GRIDS[gridKey()][0]],['pin',settings.pin?'Изменить или убрать PIN':'Поставить PIN'],['dups','Найти дубликаты'],['backup','Полная копия галереи'],['restore','Восстановить из копии']);
   const v=await choose(a?a.name:'MoonCrow',opts,usage);
   try{
@@ -1056,7 +1054,7 @@ $('menu').onclick=async()=>{
     if(v==='tags'){const t=await editTags('Теги альбома',a.tags||[]);if(t){await aref(a.id).update({tags:t});toast('Теги сохранены')}}
     if(v==='fav'){await aref(a.id).update({fav:!a.fav});toast(a.fav?'Убрано из избранного':'В избранном')}
     if(v==='move')await aref(a.id).update({kind:a.kind==='ref'?'album':'ref'});
-    if(v==='unread')await aref(a.id).update(a.done||a.last>0?{done:false,last:0}:{done:true});
+    if(v==='unread')await aref(a.id).update({last:0});
     if(v==='sort'){const k=await choose('Сортировка',Object.entries(SORTS));if(k){sort=k;ls('cn.sort',k);renderHome()}}
     if(v==='blur')await blurSections();
     if(v==='ablur')await chooseBlur(a.id,a.blur);
