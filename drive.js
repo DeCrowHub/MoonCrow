@@ -53,7 +53,8 @@ async function call(url,opt={}){
     if(r.status===404)throw err('not_found');
     if(/storageQuotaExceeded/.test(text))throw err('quota_exceeded');
     if(r.status===429||r.status>=500||/ateLimitExceeded/.test(text))throw err('unavailable','Google занят, попробуй ещё раз');
-    console.error(text);throw err('drive','ошибка Google Диска '+r.status);
+    console.error(text);let why=text.slice(0,200);try{const x=JSON.parse(text).error;why=(x.errors?.[0]?.reason||x.status||'')+': '+x.message}catch{}
+    throw err('drive','ошибка Google Диска '+r.status+'. '+why);
   }
 }
 const json=async(u,o)=>(await call(u,o)).json();
@@ -191,6 +192,12 @@ const assets={
 };
 const downloads={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
 
+/* the storage could not be opened: say why and offer a way out */
+function broke(e){
+  box().hidden=false;document.getElementById('genter').hidden=true;document.getElementById('gretry').hidden=document.getElementById('gagain').hidden=false;
+  say('Не получилось открыть хранилище. '+((e&&e.message)||e));
+}
+const again=()=>{try{localStorage.removeItem('mc.token')}catch{}location.reload()};
 const start=(async()=>{
   if(!('serviceWorker' in navigator))throw new Error('браузер не подходит');
   await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
@@ -198,5 +205,5 @@ const start=(async()=>{
   navigator.storage?.persist?.();
   if(token){await shareToken();watch()}else if(navigator.onLine)await needLogin();
 })();
-return{signIn,use:async k=>{await start;return{db:{collection},assets,downloads,user:{id:async()=>'me'}}[k]}};
+return{signIn,broke,again,use:async k=>{await start;return{db:{collection},assets,downloads,user:{id:async()=>'me'}}[k]}};
 })();
