@@ -1,5 +1,5 @@
-const APP='mooncrow-app-1';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>c.addAll(['./','index.html','drive.js','manifest.webmanifest','icon-192.png','icon-512.png'])))});
+const APP='mooncrow-app-2';
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>c.addAll(['./','index.html','drive.js?v=2','manifest.webmanifest','icon-192.png','icon-512.png'].map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 async function file(req,id){
   const store=await caches.open('mc-files'),key='drive-blob/'+id;
@@ -16,7 +16,8 @@ self.addEventListener('fetch',e=>{
   const m=own&&url.pathname.match(/\/drive-blob\/([^/]+)$/);
   if(m)return e.respondWith(file(r,m[1]).catch(()=>new Response('',{status:504})));
   if(!own&&!['fonts.googleapis.com','fonts.gstatic.com','cdn.jsdelivr.net'].includes(url.host))return;
-  const net=()=>fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const copy=res.clone();caches.open(APP).then(c=>c.put(r,copy))}return res});
+  /* own files skip the browser's 10-minute cache, so an update shows at once */
+  const net=()=>fetch(own?new Request(r.url,{cache:'no-cache'}):r).then(res=>{if(res.ok||res.type==='opaque'){const copy=res.clone();caches.open(APP).then(c=>c.put(r,copy))}return res});
   /* own files: newest first, so updates arrive; fonts and libraries: cached first */
   e.respondWith(own?net().catch(()=>caches.match(r,{ignoreSearch:true})):caches.match(r).then(h=>h||net()));
 });
