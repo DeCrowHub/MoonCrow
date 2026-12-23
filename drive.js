@@ -38,7 +38,7 @@ async function signIn(){
         syncAll();
       },
       error_callback:e=>say(e.type==='popup_closed'?'Окно входа закрыто.':'Не открылось окно входа.')});
-    client.requestAccessToken();
+    client.requestAccessToken({prompt:'select_account'});
   }catch(e){say(e.message)}
 }
 function watch(){clearTimeout(expTimer);if(token)expTimer=setTimeout(()=>needLogin(),Math.max(0,expires-Date.now()))}
