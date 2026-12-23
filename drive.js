@@ -1,6 +1,6 @@
 /* Google Drive storage with the same small interface the gallery already uses */
 window.MC=(()=>{
-const CLIENT_ID='';
+const CLIENT_ID='599186043224-j25q4cb9hrq7unm9rk73ilhvim8hu5fh.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.file';
 const API='https://www.googleapis.com/drive/v3/',UP='https://www.googleapis.com/upload/drive/v3/files';
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
