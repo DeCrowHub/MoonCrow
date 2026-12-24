@@ -201,7 +201,7 @@ const assets={
   async delete(id){for(const n of ['mc-files','mc-thumbs'])await(await caches.open(n)).delete('drive-blob/'+id);await trash(id)},
   async list(){
     const [files,about]=await Promise.all([list(has('mc','file')),json(API+'about?fields=storageQuota')]);
-    const q=about.storageQuota;return{usage:{files:files.length,bytes:+q.usage,maxBytes:+(q.limit||q.usage)}};
+    const q=about.storageQuota;return{usage:{files:files.length,appBytes:files.reduce((n,f)=>n+(+f.size||0),0),bytes:+q.usage,maxBytes:+(q.limit||q.usage)}};
   }
 };
 const downloads={async save({filename,data}){const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}};
