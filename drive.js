@@ -11,14 +11,19 @@ const err=(code,msg)=>Object.assign(new Error(msg||code),{code});
 let token=null,expires=0,waiting=null,done=null,client=null,expTimer=0;
 try{const t=JSON.parse(ls('mc.token'));if(t&&t.e>Date.now()+60000){token=t.t;expires=t.e}}catch{}
 const box=()=>document.getElementById('gbox');
-const say=m=>{document.getElementById('gmsg').textContent=m};
+const say=m=>{document.getElementById('gmsg').textContent=m;const t=document.getElementById('gbartext');if(t)t.textContent=m||BAR};
+const BAR='Для синхронизации нужен вход';
+const live=()=>token&&Date.now()<expires;
+/* someone who has signed in here before is not stopped at the door: what is saved on the phone opens at once */
+const known=()=>!!(ls('mc.used')||ls('mc.token'));
+const bar=()=>document.getElementById('gbar');
 async function shareToken(){const c=await caches.open('mc-auth');await c.put('token',new Response(token||''))}
 const gis=()=>new Promise((ok,no)=>{if(window.google?.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('нет связи с Google'))};document.head.append(s)});
 function needLogin(){
-  if(waiting)return waiting;
   token=null;
-  waiting=new Promise(r=>done=r);
-  box().hidden=false;document.getElementById('gcid').hidden=!!CLIENT_ID;document.getElementById('gcid').value=ls('mc.cid')||'';
+  waiting||=new Promise(r=>done=r);
+  if(known()){bar().hidden=false}
+  else{box().hidden=false;document.getElementById('gcid').hidden=!!CLIENT_ID;document.getElementById('gcid').value=ls('mc.cid')||''}
   gis().catch(()=>say('Нет связи с Google. Проверь интернет.'));
   return waiting;
 }
@@ -32,16 +37,22 @@ async function signIn(){
       callback:async r=>{
         if(r.error||!r.access_token)return say('Вход не выполнен: '+(r.error||'нет доступа'));
         if(!google.accounts.oauth2.hasGrantedAllScopes(r,SCOPE))return say('Нужно отметить доступ к файлам приложения на Диске.');
-        token=r.access_token;expires=Date.now()+(r.expires_in-60)*1000;ls('mc.token',JSON.stringify({t:token,e:expires}));
-        await shareToken();watch();box().hidden=true;const d=done;waiting=done=null;d&&d();
+        token=r.access_token;expires=Date.now()+(r.expires_in-60)*1000;ls('mc.token',JSON.stringify({t:token,e:expires}));ls('mc.used','1');
+        await shareToken();watch();box().hidden=true;bar().hidden=true;say('');remindMe();const d=done;waiting=done=null;d&&d();
         document.querySelectorAll('img[src^="drive-blob/"]').forEach(i=>{if(i.complete&&!i.naturalWidth)i.src=i.src});
-        syncAll();
+        resume();syncAll();
       },
       error_callback:e=>say(e.type==='popup_closed'?'Окно входа закрыто.':'Не открылось окно входа.')});
-    client.requestAccessToken({prompt:'select_account'});
+    /* a known account: Google's window opens and closes by itself */
+    const hint=ls('mc.hint');
+    client.requestAccessToken(hint?{prompt:'',login_hint:hint,hint}:{prompt:known()?'':'select_account'});
   }catch(e){say(e.message)}
 }
-function watch(){clearTimeout(expTimer);if(token)expTimer=setTimeout(()=>needLogin(),Math.max(0,expires-Date.now()))}
+/* when the hour is over nothing pops up; the next thing that needs Drive asks */
+function watch(){clearTimeout(expTimer);if(token)expTimer=setTimeout(()=>{token=null},Math.max(0,expires-Date.now()))}
+async function remindMe(){try{const r=await json(API+'about?fields=user(emailAddress)');if(r.user?.emailAddress)ls('mc.hint',r.user.emailAddress)}catch{}}
+/* a picture that is not on the phone yet could not be fetched */
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.src.includes('drive-blob/')&&!live()&&navigator.onLine)needLogin()},true);
 
 async function call(url,opt={}){
   for(;;){
@@ -172,7 +183,7 @@ const collection=path=>({
     update:v=>write(path,{type:'update',id,data:structuredClone(v)}),
     delete:()=>write(path,{type:'delete',id}),
     collection:s=>collection(path+'/'+id+'/'+s)}},
-  async get(){const c=await col(path);if(!c.synced||Date.now()-c.checked>15000){try{await sync(c)}catch(e){if(e.code!=='unavailable'||!c.fileId)throw e}}return snap(c)},
+  async get(){const c=await col(path);if(c.fileId&&!live())return snap(c);if(!c.synced||Date.now()-c.checked>15000){try{await sync(c)}catch(e){if(e.code!=='unavailable'||!c.fileId)throw e}}return snap(c)},
   onSnapshot(cb,fail){
     let got=false,c,off=false;const l={cb:v=>{got=true;cb(v)}};
     col(path).then(x=>{if(off)return;c=x;c.ls.add(l);if(c.fileId||c.synced)l.cb(snap(c));sync(c).then(()=>{if(!off&&!got)l.cb(snap(c))}).catch(e=>{if(!(e.code==='unavailable'&&c.fileId))fail&&fail(e)})});
@@ -211,14 +222,15 @@ function broke(e){
   box().hidden=false;document.getElementById('genter').hidden=true;document.getElementById('gretry').hidden=document.getElementById('gagain').hidden=false;
   say('Не получилось открыть хранилище. '+((e&&e.message)||e));
 }
-const again=()=>{try{localStorage.removeItem('mc.token')}catch{}location.reload()};
+const again=()=>{try{for(const k of ['mc.token','mc.used','mc.hint'])localStorage.removeItem(k)}catch{}location.reload()};
 const start=(async()=>{
   if(!('serviceWorker' in navigator))throw new Error('браузер не подходит');
   await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
   if(!navigator.serviceWorker.controller)await new Promise(r=>{navigator.serviceWorker.addEventListener('controllerchange',r,{once:true});setTimeout(r,3000)});
   navigator.storage?.persist?.();
-  if(token){await shareToken();watch()}else if(navigator.onLine)await needLogin();
+  if(token){await shareToken();watch()}else if(navigator.onLine){if(known()){needLogin()}else await needLogin()}
   if(token)resume();
 })();
-return{signIn,broke,again,use:async k=>{await start;return{db:{collection},assets,downloads,user:{id:async()=>'me'}}[k]}};
+const need=()=>live()?Promise.resolve():needLogin();
+return{signIn,need,broke,again,use:async k=>{await start;return{db:{collection},assets,downloads,user:{id:async()=>'me'}}[k]}};
 })();

@@ -208,17 +208,34 @@ i.mine{background:var(--acc)}i.other{background:var(--mute)}i.free{background:va
 .card .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;padding:12px 2px;border-bottom:1px solid var(--line);border-radius:0}.card .row:last-child{border:0}
 .frames{display:grid;grid-template-columns:1fr 1fr;gap:8px}.frames button{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px}.frames button.on{border-color:var(--acc)}
 .crop{width:100%;max-width:280px;display:block;margin:0 auto 8px;border-radius:50%;touch-action:none;background:var(--panel)}
+.card h3{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.card h3 span{font:13px Roboto,system-ui,sans-serif;color:var(--mute)}
+.me.card{padding:18px 14px;margin-bottom:12px;background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--acc) 22%,var(--card)),var(--card) 70%)}
+.counts{grid-template-columns:repeat(3,1fr)}.counts .wide{grid-column:1/-1}
+.award{padding:11px 0;border-top:1px solid var(--line)}.award:first-of-type{border-top:0;padding-top:0}
+.ahead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.ahead b{font:700 18px/1.2 "Cormorant Garamond",Georgia,serif}.award small{color:var(--mute);font-size:12px}
+.medals{display:flex;gap:8px;margin:8px 0}.medal{width:40px;height:40px;padding:0;border-radius:50%;border:1px dashed var(--line);background:var(--panel);color:var(--mute);font-size:13px}
+.medal.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 35%,var(--panel));color:var(--ink);font-weight:700;box-shadow:0 0 0 3px var(--card),0 0 0 4px color-mix(in srgb,var(--acc) 55%,transparent)}
+.goal{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-bottom:4px}.goal i{display:block;height:100%;background:var(--acc)}
+.frames button.locked .face{filter:grayscale(1);opacity:.35}.frames em{font-style:normal;font-size:11px;line-height:1.3;color:var(--mute)}
+.tabs button{min-height:38px;font-size:15px}
+.card .row .ic{color:var(--mute)}
+.card .btn.row{justify-content:flex-start;gap:14px}.card .chips{display:flex;flex-wrap:wrap;gap:6px}.card .chips button{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px 14px;font-size:14px}
 </style>
 <div id="gbox" hidden style="position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center">
 <style>#gbox[hidden],#gbox [hidden]{display:none!important}#gmsg{max-width:320px;overflow-wrap:anywhere}#gbox .crow{width:140px;height:140px}#gbox input,#gbox button{font:inherit;width:100%;max-width:320px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}#gbox button{background:var(--acc);border:0;color:var(--on);font-weight:600}</style>
 <svg class="crow" viewBox="180 120 740 740" aria-hidden="true"><path fill="#b8474f" d="M535.6 151.0A300 300 0 1 0 823.4 593.6A265 265 0 0 1 535.6 151.0Z"/><g transform="translate(1060 0) scale(-1 1)"><g transform="translate(55 40) scale(.93)"><path style="fill:var(--ink)" fill-rule="evenodd" d="M551.5 592.8L542.0 590.5Q599.5 625.5 633.2 643.0Q667.0 660.5 701.5 675.5Q736.0 690.5 736.0 690.5L791.5 709.5Q677.5 612.0 663.5 609.5Q649.5 607.0 631.2 600.0Q613.0 593.0 597.5 595.0Q582.0 597.0 571.5 596.0Q561.0 595.0 561.0 595.0ZM335.5 249.2Q326.5 255.5 316.8 267.0Q307.0 278.5 292.0 307.0Q277.0 335.5 277.0 335.5L260.5 358.5L280.0 354.5Q266.0 380.0 261.5 394.5Q257.0 409.0 257.0 409.0L257.5 411.5Q268.0 400.5 268.0 400.5L276.0 396.5Q268.0 419.5 266.0 430.2Q264.0 441.0 263.8 455.2Q263.5 469.5 265.2 481.5Q267.0 493.5 270.0 503.5Q273.0 513.5 273.0 513.5L279.5 527.0L282.0 496.5L284.0 496.0Q290.0 517.5 296.8 532.5Q303.5 547.5 309.0 556.5Q314.5 565.5 323.2 576.8Q332.0 588.0 345.8 601.2Q359.5 614.5 377.5 627.5Q395.5 640.5 395.5 640.5L430.5 711.5Q398.0 758.5 389.0 769.0Q380.0 779.5 371.5 782.5Q363.0 785.5 348.8 785.0Q334.5 784.5 331.5 785.2Q328.5 786.0 322.2 790.5Q316.0 795.0 316.0 795.0L310.5 804.5L365.5 804.5Q371.0 796.0 377.5 790.2Q384.0 784.5 394.5 781.5Q405.0 778.5 427.8 748.0Q450.5 717.5 450.5 717.5L466.5 704.0L461.0 669.5Q474.0 685.0 474.0 685.0L491.5 715.0Q467.0 758.5 461.0 767.8Q455.0 777.0 449.8 781.5Q444.5 786.0 437.0 787.8Q429.5 789.5 412.5 789.2Q395.5 789.0 389.5 792.8Q383.5 796.5 383.5 796.5L378.0 804.5L518.0 804.5Q514.5 798.0 510.2 794.5Q506.0 791.0 503.5 790.2Q501.0 789.5 490.5 790.0Q480.0 790.5 477.8 789.8Q475.5 789.0 475.5 789.0L472.0 783.5Q513.5 719.5 513.5 719.5L528.5 707.5L532.0 677.5Q581.0 691.5 616.0 731.0Q651.0 770.5 661.0 777.0Q671.0 783.5 681.0 786.5Q691.0 789.5 691.0 789.5L707.5 789.5L647.5 712.5Q728.5 788.0 734.0 791.8Q739.5 795.5 751.5 800.5Q763.5 805.5 771.8 807.0Q780.0 808.5 790.0 808.5Q800.0 808.5 800.0 808.5L819.5 804.5Q694.0 686.5 667.0 674.8Q640.0 663.0 618.0 652.0Q596.0 641.0 557.8 618.5Q519.5 596.0 504.2 595.5Q489.0 595.0 489.0 595.0L459.0 587.0L475.5 610.0L474.0 611.0Q433.0 586.0 416.0 570.2Q399.0 554.5 389.0 541.2Q379.0 528.0 372.2 515.5Q365.5 503.0 361.0 488.5Q356.5 474.0 356.0 462.0Q355.5 450.0 357.5 441.5Q359.5 433.0 363.8 425.8Q368.0 418.5 375.8 412.0Q383.5 405.5 383.5 405.5L406.5 398.5Q390.5 409.5 382.8 419.2Q375.0 429.0 372.5 437.5Q370.0 446.0 370.5 458.0Q371.0 470.0 375.0 482.0Q379.0 494.0 385.0 504.5Q391.0 515.0 399.5 525.5Q408.0 536.0 420.8 546.8Q433.5 557.5 444.2 563.5Q455.0 569.5 462.8 572.5Q470.5 575.5 478.8 577.5Q487.0 579.5 487.0 579.5L504.5 580.5Q465.0 543.5 457.2 534.0Q449.5 524.5 449.5 524.5L440.5 509.5Q482.5 544.5 501.8 556.0Q521.0 567.5 530.8 571.5Q540.5 575.5 550.0 578.0Q559.5 580.5 566.5 581.5Q573.5 582.5 573.5 582.5L592.0 582.0Q557.0 553.5 545.2 541.5Q533.5 529.5 533.5 529.5L526.0 519.0Q579.0 557.5 602.5 570.5Q626.0 583.5 646.2 590.5Q666.5 597.5 674.5 599.0Q682.5 600.5 682.5 600.5L702.0 601.0Q591.5 496.0 576.0 476.5Q560.5 457.0 545.0 441.0Q529.5 425.0 509.5 410.0Q489.5 395.0 472.0 387.0Q454.5 379.0 447.0 369.8Q439.5 360.5 437.5 356.0Q435.5 351.5 435.0 345.5Q434.5 339.5 436.8 333.8Q439.0 328.0 444.2 322.0Q449.5 316.0 455.0 313.2Q460.5 310.5 494.8 306.8Q529.0 303.0 529.0 303.0L539.5 306.0Q536.5 297.5 531.5 291.5Q526.5 285.5 519.8 280.8Q513.0 276.0 506.0 273.0Q499.0 270.0 477.0 265.5Q455.0 261.0 449.5 255.8Q444.0 250.5 438.0 246.8Q432.0 243.0 418.2 238.5Q404.5 234.0 391.8 233.5Q379.0 233.0 372.5 234.0Q366.0 235.0 355.2 239.0Q344.5 243.0 335.5 249.2ZM390.0 269.0L386.5 267.0Q407.5 265.5 407.5 265.5L429.0 274.0Q415.0 284.0 411.2 284.2Q407.5 284.5 404.8 283.2Q402.0 282.0 397.8 276.5Q393.5 271.0 393.5 271.0Z"/><ellipse fill="#c8323f" cx="408" cy="275" rx="17" ry="11"/></g></g></svg><div style="font:700 34px 'Cormorant Garamond',Georgia,serif">MoonCrow</div>
-<div style="color:var(--mute)">Фото и манга хранятся на твоём Google Диске</div>
+<div style="color:var(--mute)">Манга хранится на твоём Google Диске</div>
 <input id="gcid" hidden placeholder="Client ID" autocomplete="off" aria-label="Client ID">
 <button type="button" id="genter" onclick="MC.signIn()">Войти через Google</button>
 <button type="button" id="gretry" hidden onclick="location.reload()">Повторить</button>
 <button type="button" id="gagain" hidden onclick="MC.again()">Войти заново</button>
 <div id="gmsg" style="color:var(--mute);min-height:1.5em"></div></div>
-<script src="drive.js?v=5"></script>
+<div id="gbar" hidden style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:31;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--acc);border-radius:12px;font-size:14px;box-shadow:0 8px 24px -8px #000">
+<style>#gbar[hidden]{display:none!important}</style>
+<span id="gbartext" style="flex:1;min-width:0">Для синхронизации нужен вход</span>
+<button type="button" class="pill" onclick="MC.signIn()">Войти</button>
+<button type="button" aria-label="Скрыть" onclick="this.parentNode.hidden=true">✕</button></div>
+<script src="drive.js?v=6"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ICONS={
@@ -269,10 +286,10 @@ const GRIDS={big:['Крупная','240px',2],mid:['Средняя','140px',3],s
 function grid(k){const g=GRIDS[k]||GRIDS.mid,r=document.documentElement.style;r.setProperty('--tile',g[1]);r.setProperty('--cols',g[2]);ls('cn.grid',k)}
 const gridKey=()=>GRIDS[ls('cn.grid')]?ls('cn.grid'):'mid';
 grid(gridKey());
-setBtn($('add'),'Альбом','plus');
+setBtn($('add'),'Манга','plus');
 async function blurSections(){
   await dialog('Размытие обложек',(box,end)=>{
-    const d=el('div',{className:'opts'}),names={manga:'Манга',ref:'Референсы',album:'Фото',anime:'Аниме',hentai:'Аниме+'};
+    const d=el('div',{className:'opts'}),names={manga:'Манга',anime:'Аниме',hentai:'Аниме+'};
     const draw=()=>d.replaceChildren(...Object.entries(names).map(([k,t])=>chip(t+': '+(sectionBlur(k)?'да':'нет'),sectionBlur(k),async()=>{
       const next=Object.fromEntries(Object.keys(names).map(x=>[x,sectionBlur(x)]));next[k]=!next[k];
       const was=prefs;prefs={kind:'prefs',blur:next};draw();renderHome();
@@ -338,7 +355,7 @@ const editTags=(title,current)=>dialog(title,(box,end)=>{
 });
 
 /* catalogs: cover, name and link, no video */
-const CATS={'':'Галерея',anime:'Аниме',hentai:'Аниме+'};
+const CATS={'':'Манга',anime:'Аниме',hentai:'Аниме+'};
 const CSORT={fresh:'Дата: новые',old:'Дата: старые',name:'По названию',added:'Недавно добавленные'};
 let cat='',titles=[],cfav=false,closeCat=()=>{},csort=ls('cn.csort')||'fresh';const ctags=new Set();
 const catTags=()=>uniq(titles.filter(t=>t.cat===cat).flatMap(t=>t.tags||[]));
@@ -456,7 +473,7 @@ function openAuthor(name){
 const leaveFor=()=>{if(cur)closeAlbum();closeSer();closeAut()};
 function homeHeader(){
   const sub=openSer||openAut;
-  setBtn($('add'),cat?'Тайтл':'Альбом','plus');
+  setBtn($('add'),cat?'Тайтл':'Манга','plus');
   $('up').hidden=!sub;$('logo').hidden=!!sub;$('add').hidden=!!sub;
   $('me').hidden=!!sub;$('menu').hidden=true;
   $('htitle').className=sub?'':'app';$('htitle').textContent=sub||'MoonCrow';
@@ -483,14 +500,14 @@ async function renderHome(){
   if(openSer&&!volumes(openSer).length){closeSer();return}
   if(openAut&&!openSer&&!worksOf(openAut).length){closeAut();return}
   $('hsearch').hidden=$('hbar').hidden=!albums.length||inside;$('htags').hidden=inside;$('htagbtn').hidden=!tags.length;
-  $('hbar').replaceChildren(...[['','Все'],['manga','Манга'],['ref','Референсы'],['album','Фото']].map(([k,t])=>chip(t,section===k,()=>{section=k;renderHome()})));
+  $('hbar').hidden=true;
   $('hfavbtn').classList.toggle('on',hfav);$('hfavbtn').ariaPressed=hfav;
   $('htags').replaceChildren(...sel.map(t=>chip('#'+t+'  ✕',true,()=>{htags.delete(t);renderHome()})));
   const own=a=>[...(a.tags||[]),...(a.itemTags||[])];
-  const pool=albums.filter(a=>!section||a.kind===section).sort(ORDER[sort]);
+  const pool=[...albums].sort(ORDER[sort]);
   const fits=a=>sel.every(t=>own(a).includes(t))&&(!q||(a.name+' '+(a.series||'')+' '+authorOf(a)).toLowerCase().includes(q)||own(a).some(t=>t.includes(q)));
   const list=openSer?volumes(openSer):openAut?worksOf(openAut):pool.filter(a=>fits(a)&&(!hfav||a.fav));
-  const tile=a=>el('button',{className:'tile',onclick:()=>openAlbum(a.id)},cover(a),el('b',{textContent:a.name}),el('small',{textContent:SECTIONS[a.kind]+' · '+(a.count||0)+' '+(a.kind==='manga'?'стр.':'фото')}));
+  const tile=a=>el('button',{className:'tile',onclick:()=>openAlbum(a.id)},cover(a),el('b',{textContent:a.name}),el('small',{textContent:(a.count||0)+' '+(a.kind==='manga'?'стр.':'фото')}));
   const group=!openSer&&(openAut||(!sel.length&&!q&&!hfav)),seen=new Set();
   const signed=(node,name)=>!name||openAut?node:el('div',{className:'tilebox'},node,el('button',{className:'author',textContent:name,title:'Все тайтлы автора',onclick:()=>openAuthor(name)}));
   $('shelf').replaceChildren(...list.flatMap(a=>{
@@ -514,10 +531,10 @@ async function renderHome(){
   if(seq!==hseq||cur)return;
   $('hplay').hidden=!found.length;
   $('hplay').replaceChildren(btn('Слайд-шоу','slides',()=>play(found.map(f=>f.it),true)),btn('Случайное','dice',()=>play(found.map(f=>f.it),false)));
-  $('htitle2').hidden=!found.length;$('htitle2').textContent=hfav?'Избранные фото и страницы':'Найденные фото';
+  $('htitle2').hidden=!found.length;$('htitle2').textContent=hfav?'Избранные страницы':'Найденные страницы';
   $('hgrid').replaceChildren(...found.map(({a,it})=>el('button',{className:'ph'+(blurred(a,a.kind)?' blurred':''),onclick:()=>openAlbum(a.id,sel.filter(x=>(it.tags||[]).includes(x)),it.id)},el('img',{decoding:'async',src:thumb(it),alt:it.name,loading:'lazy'}))));
   $('note').hidden=list.length>0||found.length>0;
-  $('note').textContent=albums.length?'Ничего не найдено.':'Здесь пока пусто. Нажми «+ Альбом», чтобы начать.';
+  $('note').textContent=albums.length?'Ничего не найдено.':'Здесь пока пусто. Нажми «+ Манга», чтобы начать.';
 }
 const match=it=>{const q=$('find').value.trim().toLowerCase();return[...tagf].every(t=>(it.tags||[]).includes(t))&&(!q||(it.name+' '+(it.tags||[]).join(' ')).toLowerCase().includes(q))};
 const shown=()=>items.filter(match);
@@ -769,7 +786,7 @@ async function removeItem(a,it){
   for(const id of [it.a,it.th])if(id)await assets.delete(id).catch(e=>{if(e.code!=='not_found')throw e});
   await iref(a,it.id).delete();
 }
-async function blobOf(it){const r=await fetch(src(it.a));if(!r.ok)throw new Error('файл не читается');return r.blob()}
+async function blobOf(it){let r=await fetch(src(it.a));if(r.status===401){await MC.need();r=await fetch(src(it.a))}if(!r.ok)throw new Error('файл не читается');return r.blob()}
 async function save(filename,data){
   if(!downloads){toast('Скачивание здесь недоступно');return}
   try{await downloads.save({filename,data})}catch(e){if(e.code!=='declined')fail(e)}
@@ -881,7 +898,7 @@ async function pdfPages(file){
 /* full backup */
 const PART=100*1048576;
 const EXT={'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'};
-const fetchBlob=async id=>{const r=await fetch(src(id));if(!r.ok)throw new Error('файл не читается');return r.blob()};
+const fetchBlob=async id=>{let r=await fetch(src(id));if(r.status===401){await MC.need();r=await fetch(src(id))}if(!r.ok)throw new Error('файл не читается');return r.blob()};
 async function backup(){
   if(!downloads){toast('Скачивание здесь недоступно');return}
   busy=true;cache.clear();
@@ -1034,8 +1051,7 @@ $('pstop').onclick=()=>{stop=true;$('ptext').textContent='Останавлива
 /* menus */
 $('add').onclick=async()=>{
   if(cat){editTitle();return}
-  const kind=await choose('Новый альбом',[['album','Фото'],['ref','Референсы'],['manga','Манга']]);if(!kind)return;
-  const name=await ask('Название','','Создать');if(!name)return;
+  const kind='manga',name=await ask('Новая манга','','Создать');if(!name)return;
   try{const r=aref();await r.set({name,kind,count:0,cover:'',created:Date.now(),updated:Date.now()});albums=albums.filter(a=>a.id!==r.id).concat({id:r.id,name,kind,count:0,cover:''});openAlbum(r.id)}catch(e){fail(e)}
 };
 $('up').onclick=()=>cur?closeAlbum():openSer?closeSer():closeAut();
@@ -1063,8 +1079,53 @@ $('htagbtn').onclick=async()=>{
   });
   renderHome();
 };
+/* ---- achievements and the frames they open ---- */
+const LINES=[
+  {key:'manga',name:'Воронья библиотека',steps:[1,10,50,100,150],need:n=>n===1?'добавить первую мангу':n+' манг'},
+  {key:'author',name:'Преданный читатель',steps:[2,4,7,10],need:n=>n+' '+plural(n,'манга','манги','манг')+' одного автора'},
+  {key:'tag',name:'Одна нить',steps:[5,10,25,50],need:n=>n+' манг с одним тегом'},
+  {key:'anime',name:'Охотник за аниме',steps:[1,10,30,50,100],need:n=>n===1?'добавить первое аниме':n+' аниме'},
+  {key:'hentai',name:'Тёмная сторона',steps:[1,10,30,50,100],need:n=>n===1?'добавить первое аниме+':n+' аниме+'}];
+const REWARD={moon:'manga1',feathers:'manga10',thorns:'manga50',arch:'manga100',crown:'manga150',seal:'author4',runes:'author10',web:'tag10',chains:'tag50',night:'anime10',wings:'anime100',roses:'hentai10',horns:'hentai100'};
+const most=lists=>{const n=new Map();for(const l of lists)for(const k of new Set(l))if(k)n.set(k,(n.get(k)||0)+1);return Math.max(0,...n.values())};
+function scores(){
+  const manga=albums.filter(a=>a.kind==='manga'&&a.count>0);
+  return{manga:manga.length,author:most(manga.map(a=>[authorOf(a)])),tag:most(manga.map(a=>[...(a.tags||[]),...(a.itemTags||[])])),
+    anime:titles.filter(t=>t.cat==='anime').length,hentai:titles.filter(t=>t.cat==='hentai').length};
+}
+/* an achievement once earned stays, whatever is deleted later */
+function earned(now=scores()){
+  const got=new Set(profile.got||[]);
+  for(const l of LINES)for(const s of l.steps)if(now[l.key]>=s)got.add(l.key+s);
+  return got;
+}
+const condition=id=>{const l=LINES.find(l=>id.startsWith(l.key));return l.need(+id.slice(l.key.length))};
+const opened=(frame,got=earned())=>!REWARD[frame]||got.has(REWARD[frame]);
+let saving=false;
+async function checkAwards(){
+  const got=earned(),fresh=[...got].filter(id=>!(profile.got||[]).includes(id));
+  if(!fresh.length||saving)return;
+  saving=true;
+  const list=[...got],known=profile.id;
+  try{
+    profile={...profile,id:'profile',kind:'profile',got:list};
+    if(known)await aref('profile').update({got:list});else await aref('profile').set({kind:'profile',got:list});
+    const frames=Object.keys(REWARD).filter(k=>fresh.includes(REWARD[k]));
+    setTimeout(()=>toast((fresh.length===1?'🏆 Достижение: '+condition(fresh[0]):'🏆 Открыто достижений: '+fresh.length)+(frames.length===1?' · новая рамка «'+FRAMES[frames[0]]+'»':frames.length?' · новых рамок: '+frames.length:'')),900);
+  }catch(e){console.warn(e)}finally{saving=false}
+}
+function awardsCard(){
+  const now=scores(),got=earned(now),total=LINES.reduce((n,l)=>n+l.steps.length,0);
+  return el('section',{className:'card'},el('h3',{},'Достижения',el('span',{textContent:got.size+' из '+total})),...LINES.map(l=>{
+    const next=l.steps.find(s=>!got.has(l.key+s));
+    const bar=el('div',{className:'goal'},el('i'));bar.firstChild.style.width=(next?Math.min(100,now[l.key]/next*100):100)+'%';
+    return el('div',{className:'award'},el('div',{className:'ahead'},el('b',{textContent:l.name}),el('small',{textContent:next?Math.min(now[l.key],next)+' / '+next:'всё собрано'})),
+      el('div',{className:'medals'},...l.steps.map(s=>el('button',{className:'medal'+(got.has(l.key+s)?' on':''),textContent:s,title:l.need(s),onclick:()=>toast((got.has(l.key+s)?'✓ ':'🔒 ')+l.need(s))}))),
+      bar,el('small',{className:'hint',textContent:next?'Дальше: '+l.need(next):''}));
+  }));
+}
 /* ---- personal page ---- */
-const FRAMES={none:'Без рамки',ring:'Красное кольцо',moon:'Полумесяц',feathers:'Вороньи перья',thorns:'Терновник',arch:'Готическая арка'};
+const FRAMES={none:'Без рамки',ring:'Красное кольцо',moon:'Полумесяц',feathers:'Вороньи перья',thorns:'Терновник',arch:'Готическая арка',crown:'Воронья корона',seal:'Печать автора',runes:'Рунический круг',web:'Паутина',chains:'Цепи',night:'Звёздная ночь',wings:'Крылья ворона',roses:'Чёрные розы',horns:'Рога и пламя'};
 const ARCH='M36 176V84C36 46 66 30 100 14C134 30 164 46 164 84V176Z';
 let cabOpen=false,closeCab=()=>{},faceSeq=0,space=null;
 const f1=n=>n.toFixed(1);
@@ -1075,6 +1136,7 @@ function faceSvg(data,frame,size){
   let art=`<defs><clipPath id="${id}">${hole}</clipPath></defs><g clip-path="url(#${id})"><rect width="200" height="200" style="fill:var(--panel)"/>${data?`<image href="${data}" x="${arch?19:34}" y="${arch?14:34}" width="${arch?162:132}" height="${arch?162:132}" preserveAspectRatio="xMidYMid slice"/>`:crow}</g>`;
   const line=(d,w,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const ring=(r,w,c)=>`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+  const pt=(a,r)=>f1(100+r*Math.cos(a))+' '+f1(100+r*Math.sin(a));
   if(frame==='ring')art+=ring(70,6,'var(--acc)')+ring(80,1.5,'var(--acc)');
   else if(frame==='moon')art+=ring(68,2,'var(--mute)')+'<path style="fill:var(--acc)" d="M62 16C22 36 6 84 18 126C34 180 100 204 152 180C166 173 178 162 186 150C150 172 108 174 76 156C42 136 30 100 36 68C40 46 49 29 62 16Z"/>';
   else if(frame==='feathers'){
@@ -1086,7 +1148,6 @@ function faceSvg(data,frame,size){
     }
     art+='<circle cx="100" cy="171" r="5" style="fill:var(--acc)"/>';
   }else if(frame==='thorns'){
-    const pt=(a,r)=>f1(100+r*Math.cos(a))+' '+f1(100+r*Math.sin(a));
     for(const [phase,color] of [[0,'var(--mute)'],[Math.PI,'var(--acc)']]){
       let d='';for(let i=0;i<=144;i++){const a=i/144*Math.PI*2;d+=(i?'L':'M')+pt(a,76+5*Math.sin(a*9+phase))}
       art+=line(d+'Z',3,color);
@@ -1094,10 +1155,49 @@ function faceSvg(data,frame,size){
     for(let i=0;i<18;i++){const a=i/18*Math.PI*2+.09,out=i%3?1:-1,r=76+out*4;
       art+=`<path d="M${pt(a-.05,r)}L${pt(a+.09,r+out*13)}L${pt(a+.05,r)}Z" style="fill:${i%2?'var(--mute)':'var(--acc)'}"/>`}
   }else if(arch)art+=line(ARCH,6,'var(--acc)')+line('M27 185V82C27 40 62 22 100 4C138 22 173 40 173 82V185Z',2,'var(--mute)')+'<path d="M100 0l7 10-7 10-7-10z" style="fill:var(--acc)"/>';
+  else if(frame==='crown'){
+    art+=ring(68,4,'var(--acc)')+'<path d="M52 46L44 6L72 28L100 0L128 28L156 6L148 46Q100 24 52 46Z" style="fill:var(--ink)" stroke="var(--bg)" stroke-width="2" stroke-linejoin="round"/>';
+    for(const [x,y] of [[44,6],[100,3],[156,6]])art+=`<circle cx="${x}" cy="${y+2}" r="5" style="fill:var(--acc)"/>`;
+    art+=ring(78,1.5,'var(--mute)');
+  }else if(frame==='seal'){
+    let d='';for(let i=0;i<=20;i++){const a=i/20*Math.PI*2;d+=(i?'Q'+pt(a-Math.PI/20,89)+' ':'M')+pt(a,77)}
+    art+=`<path d="${d}ZM100 32a68 68 0 1 0 .1 0Z" fill-rule="evenodd" style="fill:var(--acc)"/>`+ring(73,1.5,'var(--bg)')+ring(66,2,'var(--ink)');
+  }else if(frame==='runes'){
+    art+=ring(68,2,'var(--acc)')+ring(90,2,'var(--acc)');
+    const R=['M0-7V7M0-7L5-2M0 0L5 5','M-4-7V7M-4-7L4 0L-4 7','M0-7V7M-5-3L5 3','M-4 7V-7L4 7V-7','M0-7L5 0L0 7L-5 0Z','M0-7V7M0-2L-5-7M0-2L5-7'];
+    for(let i=0;i<18;i++)art+=`<g transform="rotate(${i*20} 100 100) translate(100 21)">${line(R[i%6],2,'var(--ink)')}</g>`;
+  }else if(frame==='web'){
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;art+=line('M'+pt(a,68)+'L'+pt(a,97),1,'var(--mute)')}
+    for(const r of [69,80,92]){let d='M'+pt(0,r);for(let i=1;i<=12;i++)d+='Q'+pt((i-.5)*Math.PI/6,r-7)+' '+pt(i*Math.PI/6,r);art+=line(d,1.3,'var(--ink)')}
+    art+='<circle cx="164" cy="163" r="6" style="fill:var(--acc)"/>'+line('M157 158l-6-2 -3 5M157 165l-7 4v6M171 158l6-2 3 5M171 165l7 4v6',1.8,'var(--acc)');
+  }else if(frame==='chains'){
+    art+=ring(68,2,'var(--acc)');
+    for(let i=0;i<22;i++)art+=`<g transform="rotate(${i*360/22} 100 100) translate(100 20)">${i%2?line('M-12 0H12',5,'var(--mute)'):`<rect x="-14" y="-7" width="28" height="14" rx="7" fill="none" stroke="var(--ink)" stroke-width="3.5"/>`}</g>`;
+  }else if(frame==='night'){
+    art+=ring(68,3,'var(--mute)');
+    const star=(a,r,s,c)=>{const [x,y]=pt(a,r).split(' ').map(Number);return `<path d="M${x} ${y-s}Q${x} ${y} ${x+s} ${y}Q${x} ${y} ${x} ${y+s}Q${x} ${y} ${x-s} ${y}Q${x} ${y} ${x} ${y-s}Z" style="fill:${c}"/>`};
+    for(const [a,r,s] of [[.2,84,8],[.9,90,5],[1.7,82,4],[2.5,88,9],[3.1,80,4],[3.8,86,11],[4.5,84,5],[5.3,89,8],[5.9,80,4]])art+=star(a,r,s,s>6?'var(--ink)':'var(--acc)');
+  }else if(frame==='wings'){
+    art+=ring(68,4,'var(--acc)');
+    for(const side of [1,-1]){
+      art+=`<g transform="translate(100 100) scale(${side} 1)">`;
+      for(let k=0;k<7;k++){const a=-50+k*16,len=34-k*2.6;art+=`<path transform="rotate(${a}) translate(68 0) rotate(-28)" d="M0 -5C${f1(len*.6)} -10 ${f1(len)} -6 ${f1(len+4)} -1C${f1(len*.6)} 4 ${f1(len*.3)} 7 0 6Z" style="fill:${k%2?'var(--mute)':'var(--ink)'}" stroke="var(--bg)" stroke-width="1.5"/>`}
+      art+='</g>';
+    }
+  }else if(frame==='roses'){
+    art+=ring(68,2,'var(--mute)')+ring(74,2.5,'var(--mute)');
+    const rose=(a,s)=>{const [x,y]=pt(a,72).split(' ');return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-4 9q-14 10-19 3q8-11 19-3ZM6 8q12 12 19 6q-6-13-19-6Z" style="fill:var(--mute)"/><circle r="14" style="fill:var(--card)" stroke="var(--acc)" stroke-width="2"/>${line('M-8-2Q0-13 8-3Q11 9-1 9Q-9 8-5 0Q0-6 4 0Q4 5-1 4',1.8,'var(--acc)')}</g>`};
+    art+=rose(2.3,1.25)+rose(1.75,.85)+rose(2.85,.85)+rose(-.75,1)+rose(-.25,.7);
+  }else if(frame==='horns'){
+    art+=ring(68,4,'var(--acc)');
+    for(const side of [1,-1])art+=`<g transform="translate(100 0) scale(${side} 1)"><path d="M30 40C52 34 72 24 76 2C92 26 88 52 58 62Q46 48 30 40Z" style="fill:var(--ink)" stroke="var(--bg)" stroke-width="2"/>${line('M60 34l14 10M70 22l13 9',1.5,'var(--mute)')}</g>`;
+    art+='<path transform="translate(40 80) scale(.6)" d="M50 170Q48 146 62 136Q60 154 74 156Q70 134 88 122Q84 148 100 154Q114 140 112 122Q132 136 126 156Q140 154 138 136Q154 148 150 170Q128 196 100 196Q72 196 50 170Z" style="fill:var(--acc)" opacity=".92"/>';
+  }
   else art+=ring(67,1.5,'var(--edge)');
   return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" aria-hidden="true">${art}</svg>`;
 }
-const face=(size,frame=profile.frame||'none')=>{const s=el('span',{className:'face'});s.innerHTML=faceSvg(profile.avatar||'',frame,size);return s};
+const myFrame=()=>opened(profile.frame)?profile.frame||'none':'none';
+const face=(size,frame=myFrame())=>{const s=el('span',{className:'face'});s.innerHTML=faceSvg(profile.avatar||'',frame,size);return s};
 function drawMe(){$('me').replaceChildren(face(46))}
 const saveProfile=async change=>{const next={...profile,...change,kind:'profile'};delete next.id;try{await aref('profile').set(next);profile={...next,id:'profile'};drawMe();if(cabOpen)renderCabinet()}catch(e){fail(e)}};
 
@@ -1118,12 +1218,11 @@ function memoryCard(){
   return card;
 }
 function countCard(){
-  const of=k=>albums.filter(a=>a.kind===k),sum=l=>l.reduce((n,a)=>n+(a.count||0),0);
-  const manga=of('manga'),refs=of('ref'),photo=of('album');
-  const tiles=[['Манга',manga.length],['Серии',uniq(manga.map(a=>a.series).filter(Boolean)).length],['Авторы',uniq(manga.map(authorOf).filter(Boolean)).length],
-    ['Референсы',refs.length],['Фотоальбомы',photo.length],['Аниме',titles.filter(t=>t.cat==='anime').length],['Аниме+',titles.filter(t=>t.cat==='hentai').length],
-    ['Страницы',sum(manga)],['Фото и рефы',sum(refs)+sum(photo)],['В избранном',albums.filter(a=>a.fav).length+albums.reduce((n,a)=>n+(a.favs||0),0)+titles.filter(t=>t.fav).length]];
-  return el('section',{className:'card'},el('h3',{textContent:'Коллекция'}),el('div',{className:'counts'},...tiles.map(([t,n])=>el('div',{},el('b',{textContent:n}),el('small',{textContent:t})))));
+  const manga=albums.filter(a=>a.kind==='manga');
+  const tiles=[['Манга',manga.length],['Аниме',titles.filter(t=>t.cat==='anime').length],['Аниме+',titles.filter(t=>t.cat==='hentai').length],
+    ['Серии',uniq(manga.map(a=>a.series).filter(Boolean)).length],['Авторы',uniq(manga.map(authorOf).filter(Boolean)).length],['Страницы',manga.reduce((n,a)=>n+(a.count||0),0)],
+    ['В избранном',albums.filter(a=>a.fav).length+albums.reduce((n,a)=>n+(a.favs||0),0)+titles.filter(t=>t.fav).length]];
+  return el('section',{className:'card'},el('h3',{textContent:'Коллекция'}),el('div',{className:'counts'},...tiles.map(([t,n],i)=>el('div',{className:i===6?'wide':''},el('b',{textContent:n}),el('small',{textContent:t})))));
 }
 /* how many albums and titles carry each tag */
 function topTags(){
@@ -1143,31 +1242,36 @@ function tagCard(){
   return el('section',{className:'card'},el('h3',{textContent:'Частые теги'}),list.length?el('div',{className:'chips'},...list.map(([t,n])=>el('button',{textContent:'#'+t+' · '+n,onclick:()=>showTag(t)}))):el('p',{className:'meta',textContent:'Тегов пока нет.'}));
 }
 function settingsCard(){
-  const rows=[['look','look','Оформление: '+LOOKS[document.documentElement.dataset.look||'']],['compress','shrink','Сжимать большие фото: '+(compress?'да':'нет')],['sort','sort','Сортировка: '+SORTS[sort]],['blur','blur','Размытие обложек'],['grid','grid','Размер сетки: '+GRIDS[gridKey()][0]],['pin','pin',settings.pin?'Изменить или убрать PIN':'Поставить PIN'],['dups','dups','Найти дубликаты'],['backup','backup','Полная копия галереи'],['restore','restore','Восстановить из копии']];
-  return el('section',{className:'card'},el('h3',{textContent:'Настройки'}),...rows.map(([v,,t])=>btn(t,MENU[v],async()=>{
-    if(v==='dups'||v==='backup')closeCab();
+  const groups=[['Вид',[['look','Оформление: '+LOOKS[document.documentElement.dataset.look||'']],['grid','Размер сетки: '+GRIDS[gridKey()][0]],['sort','Сортировка: '+SORTS[sort]],['blur','Размытие обложек']]],
+    ['Файлы',[['compress','Сжимать большие картинки: '+(compress?'да':'нет')],['backup','Полная копия'],['restore','Восстановить из копии']]],
+    ['Защита',[['pin',settings.pin?'Изменить или убрать PIN':'Поставить PIN']]]];
+  return el('div',{},...groups.map(([name,rows])=>el('section',{className:'card'},el('h3',{textContent:name}),...rows.map(([v,t])=>btn(t,MENU[v],async()=>{
+    if(v==='backup')closeCab();
     await runMenu(v);if(cabOpen)renderCabinet();
-  },{className:'row'})));
+  },{className:'row'})))));
 }
 function renderCabinet(){
   const top=$('cabinet').scrollTop;
   $('cabbody').replaceChildren(
-    el('section',{className:'me'},
+    el('section',{className:'me card'},
       el('button',{className:'bigface',title:'Сменить аватар',onclick:pickAvatar},face(148)),
       el('button',{className:'nick'+(profile.nick?'':' meta'),textContent:profile.nick||'Добавить ник',onclick:async()=>{const n=await ask('Ник',profile.nick||'','Сохранить');if(n!==null)saveProfile({nick:n.slice(0,30)})}}),
       el('div',{className:'chips'},el('button',{textContent:'Аватар',onclick:pickAvatar}),el('button',{textContent:'Рамка',onclick:pickFrame}))),
-    memoryCard(),countCard(),tagCard(),settingsCard());
+    awardsCard(),countCard(),tagCard(),memoryCard(),settingsCard());
   $('cabinet').scrollTop=top;
 }
 async function pickFrame(){
-  const k=await dialog('Рамка',(box,end)=>box.append(el('div',{className:'frames'},...Object.entries(FRAMES).map(([key,name])=>
-    el('button',{className:(profile.frame||'none')===key?'on':'',onclick:()=>end(key)},face(92,key),el('small',{textContent:name}))))));
+  const got=earned(),now=myFrame();
+  const k=await dialog('Рамка · открыто '+Object.keys(FRAMES).filter(f=>opened(f,got)).length+' из '+Object.keys(FRAMES).length,(box,end)=>box.append(el('div',{className:'frames'},...Object.entries(FRAMES).map(([key,name])=>{
+    const ok=opened(key,got);
+    return el('button',{className:(now===key?'on':'')+(ok?'':' locked'),onclick:()=>ok?end(key):toast('🔒 Нужно: '+condition(REWARD[key]))},face(92,key),el('small',{textContent:name}),ok?null:el('em',{textContent:'🔒 '+condition(REWARD[key])}));
+  }))));
   if(k)saveProfile({frame:k});
 }
 async function pickAvatar(){
   const from=await dialog('Аватар',(box,end)=>{
     box.append(el('button',{textContent:'Фото из телефона',onclick:()=>{$('avpick').click();end(null)}}),
-      el('button',{textContent:'Из моей галереи',onclick:()=>end('gallery')}));
+      el('button',{textContent:'Из страниц манги',onclick:()=>end('gallery')}));
     if(profile.avatar)box.append(el('button',{textContent:'Убрать аватар',onclick:()=>end('off')}));
   });
   if(from==='off')saveProfile({avatar:''});
@@ -1175,8 +1279,8 @@ async function pickAvatar(){
 }
 async function fromGallery(){
   const list=albums.filter(a=>a.count).sort(byName);
-  if(!list.length){toast('В галерее пока нет фото');return}
-  const id=await choose('Из какого альбома?',list.map(a=>[a.id,a.name]));if(!id)return;
+  if(!list.length){toast('Пока нет загруженных страниц');return}
+  const id=await choose('Из какой манги?',list.map(a=>[a.id,a.name]));if(!id)return;
   let pics;try{pics=(await aref(id).collection('items').get()).docs.map(d=>({...d.data(),id:d.id})).sort((x,y)=>x.ord-y.ord)}catch(e){fail(e);return}
   const it=await dialog('Выбери картинку',(box,end)=>box.append(el('div',{className:'grid'},...pics.map(p=>el('button',{className:'ph',onclick:()=>end(p)},el('img',{src:thumb(p),alt:p.name,loading:'lazy',decoding:'async'}))))));
   if(it)try{await cropAvatar(await fetchBlob(it.a))}catch(e){fail(e)}
@@ -1204,7 +1308,7 @@ $('avpick').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)
 async function runMenu(pick){
   const usage=assets&&!pick?assets.list().then(({usage:u})=>'Занято '+mb(u.bytes)+' из '+mb(u.maxBytes??u.max_bytes??1073741824)+' · файлов: '+u.files,()=>''):'';
   const a=album();
-  const opts=a&&!pick?[['rename','Переименовать альбом'],['tags','Теги альбома'],['ablur','Размытие обложки: '+BLURS[a.blur||'']],['fav',a.fav?'★ Убрать из избранного':'☆ В избранное'],...(a.kind==='manga'?[['author',authorOf(a)?'Автор: '+authorOf(a):'Добавить автора'],['series',a.series?'Серия: '+a.series:'Добавить в серию'],...(a.last>0?[['unread','Сбросить прогресс чтения']]:[])]:[['move',a.kind==='ref'?'Перенести в «Фото»':'Перенести в «Референсы»']]),['export','Скачать альбом (.zip)'],['remove','Удалить альбом']]:[];
+  const opts=a&&!pick?[['rename','Переименовать альбом'],['tags','Теги альбома'],['ablur','Размытие обложки: '+BLURS[a.blur||'']],['fav',a.fav?'★ Убрать из избранного':'☆ В избранное'],...(a.kind==='manga'?[['author',authorOf(a)?'Автор: '+authorOf(a):'Добавить автора'],['series',a.series?'Серия: '+a.series:'Добавить в серию'],...(a.last>0?[['unread','Сбросить прогресс чтения']]:[])]:[['move','Сделать мангой']]),['export','Скачать альбом (.zip)'],['remove','Удалить альбом']]:[];
   const v=pick||await choose(a.name,opts,usage);
   try{
     if(v==='look'){const l=await choose('Оформление',Object.entries(LOOKS).map(([k,t])=>[k||'goth',t]));if(l)look(l==='goth'?'':l)}
@@ -1212,7 +1316,7 @@ async function runMenu(pick){
     if(v==='rename'){const n=await ask('Название',a.name,'Сохранить');if(n){await aref(a.id).update({name:n})}}
     if(v==='tags'){const t=await editTags('Теги альбома',a.tags||[]);if(t){await aref(a.id).update({tags:t});toast('Теги сохранены')}}
     if(v==='fav'){await aref(a.id).update({fav:!a.fav});toast(a.fav?'Убрано из избранного':'В избранном')}
-    if(v==='move')await aref(a.id).update({kind:a.kind==='ref'?'album':'ref'});
+    if(v==='move')await aref(a.id).update({kind:'manga'});
     if(v==='unread')await aref(a.id).update({last:0});
     if(v==='sort'){const k=await choose('Сортировка',Object.entries(SORTS));if(k){sort=k;ls('cn.sort',k);renderHome()}}
     if(v==='blur')await blurSections();
@@ -1295,9 +1399,10 @@ document.addEventListener('visibilitychange',()=>{
   db.collection(base).onSnapshot(s=>{
     if(!s.metadata.fromCache||s.size)clearTimeout(slow);else return;
     const docs=s.docs.map(x=>({...x.data(),id:x.id}));
-    settings=docs.find(x=>x.kind==='settings')||{};prefs=docs.find(x=>x.kind==='prefs')||{};profile=docs.find(x=>x.kind==='profile')||{};albums=docs.filter(x=>!['settings','prefs','title','profile'].includes(x.kind));titles=docs.filter(x=>x.kind==='title');
-    if(!decided&&(settings.pin||!s.metadata.fromCache)){decided=true;lock(!!settings.pin)}
+    settings=docs.find(x=>x.kind==='settings')||{};prefs=docs.find(x=>x.kind==='prefs')||{};profile=docs.find(x=>x.kind==='profile')||{};albums=docs.filter(x=>!['settings','prefs','title','profile'].includes(x.kind)&&(x.kind==='manga'||x.count>0));titles=docs.filter(x=>x.kind==='title');
+    if(!decided&&(settings.pin||!s.metadata.fromCache||s.size)){decided=true;lock(!!settings.pin)}
     if(cur){if(album())renderAlbum();else if(!s.metadata.fromCache&&!busy)closeAlbum()}else renderHome();
+    if(!s.metadata.fromCache)checkAwards();
     drawMe();if(cabOpen)renderCabinet();
   },e=>{clearTimeout(slow);console.error(e);MC.broke(e)});
 })();
