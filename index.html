@@ -16,6 +16,12 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button,input{font:inherit;color:var(--ink)}button{background:none;border:0;padding:8px 10px;cursor:pointer}button:disabled{opacity:.4}
 input[type=text],input[type=search]{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root .tile.set .cover,:root.goth .tile.set .cover{margin:8px 8px 0 0;box-shadow:4px -4px 0 -1px var(--bg),4px -4px 0 0 var(--acc),8px -8px 0 -1px var(--bg),8px -8px 0 0 var(--acc)}
+.picks{margin:0 0 8px;max-height:96px;overflow:auto}
+.plist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+#box .plist .part{display:flex;gap:12px;align-items:center;text-align:left;padding:8px;margin:0;width:100%}
+.plist .part .cover{width:54px;flex:none}.plist .part .cover span{font-size:10px;padding:4px}
+.plist .part>span{display:flex;flex-direction:column;min-width:0;gap:2px}.plist .part b{overflow-wrap:anywhere}.plist .part small{color:var(--mute);font-size:12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b090a">
 </head>
@@ -391,6 +397,43 @@ const webUrl=v=>{v=v.trim();if(!v)return'';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v=
 const day=d=>d?d.split('-').reverse().join('.'):'';
 const yearOk=y=>/^\d{4}$/.test(y)&&y>='1900'&&y<='2100';
 const CORDER={rating:(a,b)=>(b.rating||0)-(a.rating||0),fresh:(a,b)=>(b.date||'').localeCompare(a.date||''),old:(a,b)=>(a.date||'9999').localeCompare(b.date||'9999'),name:byNameLate,added:(a,b)=>(b.created||0)-(a.created||0)};
+/* anime series: seasons, films and OVA are titles of their own, joined by one series name */
+const partsOf=name=>titles.filter(t=>t.cat==='anime'&&t.series===name).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||byNameLate(a,b));
+const seriesNames=()=>uniq(titles.filter(t=>t.cat==='anime'&&t.series).map(t=>t.series));
+const partsWord=n=>n+' '+(n%10===1&&n%100!==11?'часть':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'части':'частей');
+/* one tile per series; it stands where its first matching part would stand */
+function shelfTiles(list){
+  const seen=new Set(),out=[];
+  for(const t of list){
+    const parts=t.cat==='anime'&&t.series?partsOf(t.series):[];
+    if(parts.length<2){out.push({name:t.name,one:t});continue}
+    if(!seen.has(t.series)){seen.add(t.series);out.push({name:t.series,parts})}
+  }
+  return csort==='name'?out.sort(byNameLate):out;
+}
+function tile({name,one,parts}){
+  if(one)return el('button',{className:'tile',onclick:()=>showTitle(one.id)},poster(one),el('b',{textContent:one.name}),...info([day(one.date)||'без даты',STATUS[one.status]].filter(Boolean).join(' · '),one));
+  const years=uniq(parts.map(p=>(p.date||'').slice(0,4)).filter(Boolean)),span=years.length>1?years[0]+'–'+years.at(-1):years[0];
+  return el('button',{className:'tile set',onclick:()=>showSeries(name)},poster(parts.find(p=>p.cover)||parts[0]),el('b',{textContent:name}),...info([partsWord(parts.length),span].filter(Boolean).join(' · '),{},parts.some(p=>p.fav)));
+}
+async function showSeries(name){
+  for(;;){
+    const parts=partsOf(name);if(!parts.length)return;
+    const what=await dialog(name,(box,end)=>{
+      box.append(el('div',{className:'meta',textContent:partsWord(parts.length)+' · по дате выхода'}),
+        el('div',{className:'plist'},...parts.map(p=>el('button',{className:'part',onclick:()=>end(p.id)},poster(p),el('span',{},el('b',{textContent:p.name}),...info([day(p.date)||'без даты',STATUS[p.status]].filter(Boolean).join(' · '),p))))),
+        btn('Добавить часть','plus',()=>end('new'),{className:'row'}),btn('Переименовать серию','edit',()=>end('rename'),{className:'row'}));
+    });
+    if(!what)return;
+    try{
+      if(what==='new')await editTitle(null,name);
+      else if(what==='rename'){
+        const to=await ask('Название серии',name,'Сохранить');
+        if(to&&to!==name){for(const p of parts){await aref(p.id).update({series:to});titles=titles.map(x=>x.id===p.id?{...x,series:to}:x)}name=to;renderHome()}
+      }else await showTitle(what,true);
+    }catch(e){fail(e);return}
+  }
+}
 function byNameLate(a,b){return a.name.localeCompare(b.name,'ru',{numeric:true})}
 function switchTab(k){
   if(k===cat)return;
@@ -407,7 +450,7 @@ function poster(t){
 }
 function catalogList(){
   const q=norm($('cfind').value),sel=[...ctags];
-  return titles.filter(t=>t.cat===cat&&(!cstat||t.status===cstat)&&(!cfav||t.fav)&&sel.every(x=>(t.tags||[]).includes(x))&&(!q||t.name.toLowerCase().includes(q)||(t.tags||[]).some(x=>x.includes(q)))).sort((a,b)=>CORDER[csort](a,b)||byNameLate(a,b));
+  return titles.filter(t=>t.cat===cat&&(!cstat||t.status===cstat)&&(!cfav||t.fav)&&sel.every(x=>(t.tags||[]).includes(x))&&(!q||t.name.toLowerCase().includes(q)||(t.tags||[]).some(x=>x.includes(q))||(t.series||'').toLowerCase().includes(q))).sort((a,b)=>CORDER[csort](a,b)||byNameLate(a,b));
 }
 function renderCatalog(){
   const tags=catTags();for(const t of ctags)if(!tags.includes(t))ctags.delete(t);
@@ -419,11 +462,11 @@ function renderCatalog(){
   const all=titles.filter(t=>t.cat===cat),list=catalogList();
   $('cstat').hidden=!all.length;
   $('cstat').replaceChildren(...[['','Все'],...Object.entries(STATUS)].map(([k,t])=>chip(t,cstat===k,()=>{cstat=k;renderCatalog()})));
-  $('cshelf').replaceChildren(...list.map(t=>el('button',{className:'tile',onclick:()=>showTitle(t.id)},poster(t),el('b',{textContent:t.name}),...info([day(t.date)||'без даты',STATUS[t.status]].filter(Boolean).join(' · '),t))));
+  $('cshelf').replaceChildren(...shelfTiles(list).map(tile));
   $('note').hidden=list.length>0;
   $('note').textContent=all.length?'Ничего не найдено.':'В этом каталоге пока пусто. Нажми «+ Тайтл».';
 }
-async function showTitle(id){
+async function showTitle(id,inSeries){
   const t=titles.find(x=>x.id===id);if(!t)return;
   let fav=!!t.fav;
   const what=await dialog(t.name,(box,end)=>{
@@ -431,6 +474,7 @@ async function showTitle(id){
     box.append(el('div',{className:'meta',textContent:(t.date?'Вышло: '+day(t.date):'Дата не указана')+((t.tags||[]).length?' · '+t.tags.map(x=>'#'+x).join(' '):'')}));
     const url=webUrl(t.url||'');
     if(url){box.append(el('a',{className:'go',textContent:'Открыть сайт ↗',href:url,target:'_blank',rel:'noopener noreferrer'}),el('div',{className:'meta',textContent:url,style:'overflow-wrap:anywhere;margin-top:6px'}))}
+    if(t.series&&!inSeries&&t.cat==='anime')box.append(btn('Серия: '+t.series+' · '+partsWord(partsOf(t.series).length),'series',()=>end('series'),{className:'row'}));
     const st=el('div',{className:'chips status'});let status=t.status||'';
     const paintSt=()=>st.replaceChildren(...Object.entries(STATUS).map(([k,name])=>chip(name,status===k,async()=>{const was=status;status=status===k?'':k;paintSt();try{await aref(id).update({status});t.status=status;renderHome()}catch(e){status=was;paintSt();fail(e)}})));
     paintSt();
@@ -441,6 +485,7 @@ async function showTitle(id){
     box.append(f,bb,btn('Изменить','edit',()=>end('edit'),{className:'row'}),btn('Удалить','trash',()=>end('del'),{className:'row danger'}));
   });
   try{
+    if(what==='series')await showSeries(t.series);
     if(what==='edit')await editTitle(t);
     if(what==='blur'){const v=await chooseBlur(id,t.blur);if(v!==undefined&&v!==null){titles=titles.map(x=>x.id===id?{...x,blur:v}:x);renderHome()}}
     if(what==='del'&&await sure('Удалить?','«'+t.name+'» исчезнет из каталога.','Удалить')){
@@ -449,24 +494,34 @@ async function showTitle(id){
     }
   }catch(e){fail(e)}
 }
-async function editTitle(old){
+async function editTitle(old,inSeries){
   const kind=old?.cat||cat;
   const data=await dialog(old?'Изменить':'Новый тайтл · '+CATS[kind],(box,end)=>{
     const field=(label,input)=>{input.ariaLabel=label;box.append(el('label',{textContent:label}),input);return input};
     const file=field(old?.cover?'Заменить обложку':'Обложка',el('input',{type:'file',accept:'image/*'}));
     const name=field('Название',el('input',{type:'text',value:old?.name||'',maxLength:200}));
+    let series;
+    if(kind==='anime'){
+      series=field('Серия (если есть другие части)',el('input',{type:'text',value:old?.series||inSeries||'',placeholder:'Название вселенной',maxLength:200}));
+      const names=seriesNames();
+      if(names.length){
+        const picks=el('div',{className:'chips picks'});
+        const draw=()=>{const typed=series.value.trim().toLowerCase();picks.replaceChildren(...names.filter(n=>!typed||n.toLowerCase().includes(typed)||names.includes(series.value)).map(n=>chip(n,series.value===n,()=>{series.value=series.value===n?'':n;draw()})))};
+        series.oninput=draw;draw();box.append(picks);
+      }
+    }
     const url=field('Ссылка на сайт',el('input',{type:'url',value:old?.url||'',placeholder:'https://…',maxLength:1000}));
     const year=field('Год выхода',el('input',{type:'number',inputMode:'numeric',min:1900,max:2100,placeholder:'например, 2021',value:(old?.date||'').slice(0,4)}));
     const date=field('Точная дата, если знаешь',el('input',{type:'date',value:old?.date?.length===10?old.date:''}));
     date.oninput=()=>{if(date.value)year.value=date.value.slice(0,4)};
     year.oninput=()=>{if(date.value&&!date.value.startsWith(year.value))date.value=''};
-    const p=tagPicker(catTags(),old?.tags||[]);
+    const p=tagPicker(catTags(),old?.tags||(inSeries?partsOf(inSeries)[0]?.tags:null)||[]);
     box.append(el('label',{textContent:'Теги'}),...p.nodes,el('button',{className:'pill',textContent:'Сохранить',onclick:()=>{
       const n=name.value.trim(),u=webUrl(url.value);
       if(!n){toast('Впиши название');return}
       const y=year.value.trim();if((y&&!yearOk(y))||year.validity.badInput){toast('Год: четыре цифры, 1900–2100');return}
       if(u===null){toast('Это не похоже на ссылку');return}
-      end({file:file.files[0],name:n,url:u,date:date.value||y,tags:p.value()});
+      end({file:file.files[0],name:n,url:u,...(series?{series:series.value.trim()}:{}),date:date.value||y,tags:p.value()});
     }}));
   });
   if(!data)return;
