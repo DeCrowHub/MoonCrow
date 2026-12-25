@@ -506,9 +506,18 @@ function copyField(input,label){
   input.replaceWith(wrap);wrap.append(input,b);input.addEventListener('input',paint);paint();return paint;
 }
 const otherAnime=k=>k==='anime'?'anime2':'anime';
+const canMoveAnime=k=>isAnime(k)||k==='hentai';
+async function chooseMoveTarget(from){
+  if(from==='hentai')return await choose('Куда перенести?',[['anime','Аниме 1'],['anime2','Аниме 2']]);
+  return otherAnime(from);
+}
+async function moveSelected(ids){
+  const to=await chooseMoveTarget(cat);
+  if(to)await moveTitles(ids,to);
+}
 let picking=false,held=false,stopPick=()=>{};const marked=new Set();
 function startPick(){
-  if(picking||!isAnime(cat))return;
+  if(picking||!canMoveAnime(cat))return;
   picking=true;marked.clear();stopPick=layer(()=>{picking=false;marked.clear();paintPick()});paintPick();
 }
 function toggle(ids){const on=ids.every(i=>marked.has(i));for(const i of ids)on?marked.delete(i):marked.add(i);paintPick()}
@@ -519,7 +528,7 @@ function paintPick(){
   let bar=$('selbar');if(!bar){bar=el('div',{id:'selbar'});document.body.append(bar)}
   bar.hidden=!picking;if(!picking)return;
   const all=tiles.flatMap(t=>t.dataset.ids.split(' ')),every=all.length&&all.every(i=>marked.has(i));
-  const move=el('button',{className:'pill',textContent:'В «'+CATS[otherAnime(cat)]+'» ('+marked.size+')',disabled:!marked.size,onclick:()=>moveTitles([...marked],otherAnime(cat))});
+  const move=el('button',{className:'pill',textContent:cat==='hentai'?'Перенести ('+marked.size+')':'В «'+CATS[otherAnime(cat)]+'» ('+marked.size+')',disabled:!marked.size,onclick:()=>moveSelected([...marked])});
   bar.replaceChildren(el('button',{textContent:'Отмена',onclick:()=>stopPick()}),el('button',{textContent:every?'Снять всё':'Выбрать всё',onclick:()=>{for(const i of all)every?marked.delete(i):marked.add(i);paintPick()}}),move);
 }
 async function moveTitles(ids,to){
@@ -530,7 +539,7 @@ async function moveTitles(ids,to){
 }
 function pickable(node,ids){
   node.dataset.ids=ids.join(' ');
-  if(!isAnime(cat))return node;
+  if(!canMoveAnime(cat))return node;
   const open=node.onclick;let timer=0,x=0,y=0;
   const off=()=>clearTimeout(timer);
   node.onpointerdown=e=>{held=false;x=e.clientX;y=e.clientY;off();if(!picking)timer=setTimeout(()=>{held=true;startPick();toggle(ids)},500)};
@@ -546,7 +555,7 @@ function renderCatalog(){
   const q=norm($('cfind').value),sel=[...ctags];
   $('ctagbtn').hidden=!tags.length;
   $('cfavbtn').classList.toggle('on',cfav);$('cfavbtn').ariaPressed=cfav;
-  $('cbar').replaceChildren(btn(CSORT[csort],'sort',async()=>{const k=await choose('Сортировка',Object.entries(CSORT));if(k){ls('cn.csort',ls('cn.csort')||'fresh');ls(csortKey(),k);renderCatalog()}},{className:'ghost'}),...(isAnime(cat)&&titles.some(t=>t.cat===cat)?[el('button',{className:'ghost pickbtn',textContent:'Выбрать',onclick:()=>picking?stopPick():startPick()})]:[]));
+  $('cbar').replaceChildren(btn(CSORT[csort],'sort',async()=>{const k=await choose('Сортировка',Object.entries(CSORT));if(k){ls('cn.csort',ls('cn.csort')||'fresh');ls(csortKey(),k);renderCatalog()}},{className:'ghost'}),...(canMoveAnime(cat)&&titles.some(t=>t.cat===cat)?[el('button',{className:'ghost pickbtn',textContent:'Выбрать',onclick:()=>picking?stopPick():startPick()})]:[]));
   $('ctags').replaceChildren(...sel.map(t=>chip('#'+t+'  ✕',true,()=>{ctags.delete(t);renderCatalog()})));
   const all=titles.filter(t=>t.cat===cat),list=catalogList();
   $('cstat').hidden=!all.length;
@@ -573,14 +582,15 @@ async function showTitle(id,inSeries){
     const f=btn('','fav',async()=>{try{await aref(id).update({fav:!fav});fav=!fav;paint()}catch(e){fail(e)}},{className:'row'});
     const paint=()=>{setBtn(f,fav?'В избранном':'В избранное','fav');f.classList.toggle('lit',fav)};paint();
     const bb=btn('Размытие: '+BLURS[t.blur||''],'blur',()=>end('blur'),{className:'row'});
-    box.append(f,bb,btn('Изменить','edit',()=>end('edit'),{className:'row'}),...(isAnime(t.cat)?[btn('Перенести в «'+CATS[otherAnime(t.cat)]+'»','move',()=>end('move'),{className:'row'})]:[]),btn('Удалить','trash',()=>end('del'),{className:'row danger'}));
+    box.append(f,bb,btn('Изменить','edit',()=>end('edit'),{className:'row'}),...(canMoveAnime(t.cat)?[btn(t.cat==='hentai'?'Перенести':'Перенести в «'+CATS[otherAnime(t.cat)]+'»','move',()=>end('move'),{className:'row'})]:[]),btn('Удалить','trash',()=>end('del'),{className:'row danger'}));
   });
   try{
     if(what==='series')await showSeries(t.series);
     if(what==='move'){
       const parts=t.series?partsOf(t.series,t.cat):[];let ids=[id];
       if(parts.length>1){const k=await choose('Что перенести?',[['one','Только эту часть'],['all','Всю серию ('+partsWord(parts.length)+')']]);if(!k)return;if(k==='all')ids=parts.map(p=>p.id)}
-      await moveTitles(ids,otherAnime(t.cat));
+      const to=await chooseMoveTarget(t.cat);
+      if(to)await moveTitles(ids,to);
     }
     if(what==='edit')await editTitle(t);
     if(what==='blur'){const v=await chooseBlur(id,t.blur);if(v!==undefined&&v!==null){titles=titles.map(x=>x.id===id?{...x,blur:v}:x);renderHome()}}
