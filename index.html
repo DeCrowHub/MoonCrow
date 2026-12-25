@@ -105,6 +105,12 @@ header:has(#up:not([hidden])) .hbtn{display:none}#shopbtn{height:34px;padding:0 
 #wearbody .stick{position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0 8px}
 #cabbody>.tabs button{flex:auto;padding-left:2px;padding-right:2px;font-size:13px;white-space:nowrap}
 .showcase{margin:4px 0 10px;gap:10px}.showcase .slot{aspect-ratio:5/7;border:1.5px dashed var(--line);border-radius:7%/5%;color:var(--mute);font:300 30px system-ui}
+#cardbook .cabhead h2{flex:1}#workbtn{font-size:13px;padding:8px 12px}
+.setrow{width:100%;text-align:left}.setrow>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}
+.cardgrid .slot{aspect-ratio:5/7;align-self:start;border:1.5px dashed var(--line);border-radius:7%/5%;color:var(--mute);font:300 30px system-ui}
+.tcard.editing canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}.tcard.editing>:not(canvas){pointer-events:none}
+#box input[type=range]{width:100%;accent-color:var(--acc)}#box textarea{width:100%;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+.rarpick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#box .rarpick button{border:1px solid var(--line);border-radius:10px;padding:9px 2px;color:var(--rc);font-size:12px;text-align:center;justify-content:center;background:none}#box .rarpick button.on{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 18%,transparent);font-weight:600}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b090a">
 </head>
@@ -190,7 +196,8 @@ button.author{padding:4px 0;border:0;background:none;color:var(--acc);font-size:
 <button id="add" class="pill btn" disabled>+ Альбом</button>
 <div id="wear" hidden><div class="cabhead"><button id="wearback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Персонализация</h2></div><div id="wearbody"></div></div>
 <div id="mail" class="sheetpage" hidden><div class="cabhead"><button id="mailback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Почта</h2></div><div id="mailbody" class="pagebody"></div></div>
-<div id="cardbook" class="sheetpage" hidden><div class="cabhead"><button id="cardbookback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Альбом</h2></div><div id="cardbookbody" class="pagebody"></div></div>
+<div id="cardbook" class="sheetpage" hidden><div class="cabhead"><button id="cardbookback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Альбом</h2><button id="workbtn" class="pill">Мои наборы</button></div><div id="cardbookbody" class="pagebody"></div></div>
+<div id="work" class="sheetpage" hidden><div class="cabhead"><button id="workback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2 id="worktitle">Мои наборы</h2></div><div id="workbody" class="pagebody"></div></div>
 <div id="shop" hidden><div class="cabhead"><button id="shopback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Магазин</h2><span id="shopcoins"></span></div><div id="shopbody"></div></div>
 <nav id="nav"><div class="tabs" id="tabs"></div><button id="me" aria-label="Личный кабинет"></button></nav>
 <input type="file" id="avpick" accept="image/*" hidden>
@@ -1188,7 +1195,9 @@ async function backup(){
       }
       const cards=[];
       if(p===0)for(const{id,cover,orig,kind,...t}of titles)cards.push({...t,id:orig||id,file:cover?await add(cover,'t'+(++n)):null});
-      files.unshift({name:'manifest.json',data:new TextEncoder().encode(JSON.stringify({app:'crownest',part:p+1,parts:parts.length,albums:meta,titles:cards,...(p===0&&(profile.avatar||profile.nick||profile.frame)?{profile:{nick:profile.nick||'',avatar:profile.avatar||'',frame:profile.frame||'none'}}:{})}))});
+      const sets=p===0?mySets.map(({id,kind,...x})=>x):[],own=[];
+      if(p===0)for(const{id,kind,a,...c}of myCards)own.push({...c,file:await add(a,'m'+(++n))});
+      files.unshift({name:'manifest.json',data:new TextEncoder().encode(JSON.stringify({app:'crownest',part:p+1,parts:parts.length,albums:meta,titles:cards,sets,mycards:own,...(p===0&&(profile.avatar||profile.nick||profile.frame)?{profile:{nick:profile.nick||'',avatar:profile.avatar||'',frame:profile.frame||'none'}}:{})}))});
       progress();
       try{await downloads.save({filename:'mooncrow-'+new Date().toISOString().slice(0,10)+'-'+(p+1)+'of'+parts.length+'.zip',data:zip(files)})}
       catch(e){if(e.code!=='declined')fail(e);break}
@@ -1207,6 +1216,15 @@ async function restore(picked){
       if(data?.app!=='crownest')throw new Error('«'+zipFile.name+'» не копия MoonCrow');
       const file=async path=>{const e=entries.get(path);if(!e)throw new Error('в копии нет файла '+path);const f=await e.get();return new File([f],f.name,{type:Object.keys(EXT).find(t=>path.endsWith(EXT[t]))})};
       if(data.profile&&!profile.avatar&&!profile.nick&&!profile.frame)await saveProfile(data.profile);
+      for(const x of data.sets||[]){
+        if(mySets.some(y=>y.uid===x.uid))continue;
+        const r=aref(),doc={...x,kind:'cardset'};await retry(()=>r.set(doc));mySets=mySets.filter(y=>y.uid!==x.uid).concat({...doc,id:r.id});
+      }
+      for(const{file:f,...c}of data.mycards||[]){
+        if(stop)break;
+        if(myCards.some(y=>y.uid===c.uid)){skipped++;continue}
+        const r=aref(),doc={...c,kind:'mycard',a:(await put(await file(f))).id};await retry(()=>r.set(doc));myCards=myCards.filter(y=>y.uid!==c.uid).concat({...doc,id:r.id});added++;
+      }
       for(const{id,file:f,...t}of data.titles||[]){
         if(stop)break;
         if(titles.some(x=>x.id===id||x.orig===id)){skipped++;continue}
@@ -1506,8 +1524,8 @@ const AWARD_CARD=[0,0,1,2,2,3,4],ODDS=[50,28,14,6,2],DUST=[10,15,25,60,150,0],PA
 const tierIndex=id=>{for(const l of LINES){const i=l.steps.findIndex(st=>l.key+st===id);if(i>=0)return l.key==='all'?6:i}return 0};
 const have=()=>profile.cards||{},letters=()=>profile.mail||[];
 const artCache=new Map();
-const cardArt=c=>{if(!artCache.has(c.id))artCache.set(c.id,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280">'+c.art.replaceAll('{R}',RAVEN)+'</svg>'));return artCache.get(c.id)};
-const cardNo=c=>'№ '+String(CARDS.indexOf(c)+1).padStart(3,'0');
+const cardArt=c=>{if(c.img)return src(c.img);if(!artCache.has(c.id))artCache.set(c.id,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280">'+c.art.replaceAll('{R}',RAVEN)+'</svg>'));return artCache.get(c.id)};
+const cardNo=c=>(c.img?'★ ':'№ ')+String(c.img?c.n:CARDS.indexOf(c)+1).padStart(3,'0');
 function cardView(c,locked=false){
   const n=el('span',{className:'tcard r'+c.r+(locked?' locked':'')});n.style.setProperty('--rc',RAR[c.r][1]);
   const frame=el('img',{className:'fr',src:CARD_FRAMES[c.r],alt:''});
@@ -1517,10 +1535,10 @@ function cardView(c,locked=false){
   return n;
 }
 const PINS=6;
-const pins=()=>Array.from({length:PINS},(_,i)=>{const id=(profile.pins||[])[i];return id&&have()[id]?id:''});
+const pins=()=>Array.from({length:PINS},(_,i)=>{const id=(profile.pins||[])[i];return id&&have()[id]&&findCard(id)?id:''});
 const setPin=(i,id)=>{const p=pins();p[i]=id;return saveProfile({pins:p})};
 async function choosePin(i){
-  const free=CARDS.filter(c=>have()[c.id]&&!pins().includes(c.id)).sort((x,y)=>y.r-x.r);
+  const free=allCards().filter(c=>have()[c.id]&&!pins().includes(c.id)).sort((x,y)=>y.r-x.r);
   if(!free.length)return toast(Object.keys(have()).length?'Все твои карты уже в витрине':'Пока нет карт. Загляни в почту или открой пак.');
   const picked=dialog('Выбери карту',(box,end)=>box.append(el('div',{className:'cardgrid'},...free.map(c=>el('button',{ariaLabel:c.name,onclick:()=>end(c.id)},cardView(c))))));
   $('box').scrollTop=0;
@@ -1528,7 +1546,7 @@ async function choosePin(i){
   if(id)setPin(i,id);
 }
 async function openPin(i){
-  const c=CARDS.find(c=>c.id===pins()[i]);
+  const c=findCard(pins()[i]);
   const what=await dialog(c.name,(box,end)=>box.append(el('div',{className:'bigcard'},cardView(c)),el('p',{textContent:c.text}),
     el('button',{textContent:'Заменить',onclick:()=>end('swap')}),el('button',{textContent:'Открепить',onclick:()=>end('off')})));
   if(what==='off')setPin(i,'');
@@ -1546,18 +1564,24 @@ function pinButton(c){
 function showcaseCard(){
   return el('section',{className:'card'},el('h3',{textContent:'Любимые карты'}),
     el('div',{className:'cardgrid showcase'},...pins().map((id,i)=>{
-      const c=id&&CARDS.find(c=>c.id===id);
+      const c=id&&findCard(id);
       return c?el('button',{ariaLabel:c.name,onclick:()=>openPin(i)},cardView(c)):el('button',{className:'slot',ariaLabel:'Закрепить карту',textContent:'+',onclick:()=>choosePin(i)});
     })),
     el('p',{className:'meta',textContent:'Нажми «+», чтобы закрепить карту. Нажми на карту, чтобы заменить или открепить.'}));
 }
+let mySets=[],myCards=[];
+const ownCard=d=>({id:'m_'+d.uid,set:d.set,r:d.r,name:d.name,text:d.text||'',img:d.a,n:d.n,doc:d});
+const allCards=()=>[...CARDS,...myCards.map(ownCard)];
+const findCard=id=>allCards().find(c=>c.id===id);
+const inPlay=()=>[...CARDS,...myCards.filter(d=>mySets.some(x=>x.uid===d.set&&x.pub)).map(ownCard)];
+const setName=k=>typeof k==='number'?SETS[k]:mySets.find(x=>x.uid===k)?.name||'Свой набор';
 /* what is in a pack: three cards, one of them rare or better */
 function pickRarity(from=0){
   let n=Math.random()*ODDS.slice(from).reduce((a,b)=>a+b,0);
   for(let i=from;i<ODDS.length;i++){n-=ODDS[i];if(n<0)return i}
   return ODDS.length-1;
 }
-const pickCard=r=>{const pool=CARDS.filter(c=>c.r===r);return pool[Math.floor(Math.random()*pool.length)]};
+const pickCard=r=>{const pool=inPlay().filter(c=>c.r===r);return pool[Math.floor(Math.random()*pool.length)]};
 function packRarities(){const r=[pickRarity(),pickRarity(),pickRarity()];if(r.every(x=>x<2))r[2]=pickRarity(2);return r}
 /* one batch of rewards is worked out first and saved in one write */
 function batch(){
@@ -1631,18 +1655,135 @@ const mailPage=page('mail',()=>{
   $('mailbody').replaceChildren(...(list.length?[el('button',{className:'pill all',textContent:'Забрать всё ('+list.length+')',onclick:()=>claim(letters())}),...list.map(row)]:[el('p',{className:'meta',textContent:'Писем нет. Награды за достижения и уровни придут сюда.'})]));
 });
 const albumPage=page('cardbook',()=>{
-  const got=have(),n=CARDS.filter(c=>got[c.id]).length;
-  const look=c=>got[c.id]?dialog(c.name,box=>{const k=el('small',{textContent:RAR[c.r][0]+' · набор «'+SETS[c.set]+'» · у тебя: '+got[c.id]});k.style.color=RAR[c.r][1];box.append(el('div',{className:'bigcard'},cardView(c)),k,el('p',{textContent:c.text}),pinButton(c))}):toast('Пока не выпала. '+RAR[c.r][0]+' карта.');
-  $('cardbookbody').replaceChildren(el('p',{className:'meta',textContent:'Собрано '+n+' из '+CARDS.length}),...SETS.flatMap((name,i)=>{
-    const list=CARDS.filter(c=>c.set===i);
+  const got=have(),every=allCards();
+  const groups=[...SETS.map((name,i)=>({key:i,name,list:CARDS.filter(c=>c.set===i)})),
+    ...mySets.map(x=>({key:x.uid,name:x.name,own:true,pub:x.pub,list:every.filter(c=>c.set===x.uid)})).filter(g=>g.list.length&&(g.pub||g.list.some(c=>got[c.id])))];
+  const shown=groups.flatMap(g=>g.list),n=shown.filter(c=>got[c.id]).length;
+  const look=c=>got[c.id]?dialog(c.name,box=>{const k=el('small',{textContent:RAR[c.r][0]+' · набор «'+setName(c.set)+'» · у тебя: '+got[c.id]});k.style.color=RAR[c.r][1];box.append(el('div',{className:'bigcard'},cardView(c)),k,el('p',{textContent:c.text}),pinButton(c))}):toast('Пока не выпала. '+RAR[c.r][0]+' карта.');
+  $('cardbookbody').replaceChildren(el('p',{className:'meta',textContent:'Собрано '+n+' из '+shown.length}),...groups.flatMap(({key,name,own,list})=>{
     return[el('div',{className:'ahead'},el('b',{textContent:name}),el('small',{textContent:list.filter(c=>got[c.id]).length+' / '+list.length})),
-      el('small',{className:'meta',textContent:(profile.sets||[]).includes(i)?'Набор собран':'За весь набор: '+SET_PAY+' перьев и рамка'}),
+      el('small',{className:'meta',textContent:own?'Свой набор':(profile.sets||[]).includes(key)?'Набор собран':'За весь набор: '+SET_PAY+' перьев и рамка'}),
       el('div',{className:'cardgrid'},...list.map(c=>el('button',{ariaLabel:got[c.id]?c.name:'Неизвестная карта',onclick:()=>look(c)},cardView(c,!got[c.id]))))];
   }));
 });
+/* ---- the workshop: your own sets and cards ---- */
+let openSet='',dropSet=()=>{};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function enterSet(id){openSet=id;dropSet=layer(()=>{openSet='';workPage.draw()});workPage.draw();$('work').scrollTop=0}
+async function newSet(){
+  const name=await ask('Новый набор','','Создать');if(!name)return;
+  const x={kind:'cardset',uid:uid(),name:name.slice(0,30),pub:false,created:Date.now()};
+  try{const r=aref();await r.set(x);mySets=mySets.filter(y=>y.uid!==x.uid).concat({...x,id:r.id});enterSet(x.uid)}catch(e){fail(e)}
+}
+async function changeSet(x,change){try{await aref(x.id).update(change);Object.assign(x,change);drawMail()}catch(e){fail(e)}}
+const workPage=page('work',()=>{
+  const x=mySets.find(y=>y.uid===openSet),body=$('workbody');
+  $('worktitle').textContent=x?x.name:'Мои наборы';
+  if(!x){
+    body.replaceChildren(el('button',{className:'pill all',textContent:'+ Новый набор',onclick:newSet}),
+      ...(mySets.length?mySets.map(y=>{const n=myCards.filter(c=>c.set===y.uid).length;return el('button',{className:'letter setrow',onclick:()=>enterSet(y.uid)},
+        el('span',{},el('b',{textContent:y.name}),el('small',{textContent:n+' '+plural(n,'карта','карты','карт')+' · '+(y.pub?'опубликован':'черновик')})),el('span',{textContent:'›'}))})
+      :[el('p',{className:'meta',textContent:'Здесь будут твои наборы. Создай первый и добавь в него карты.'})]));
+    return;
+  }
+  const list=myCards.filter(c=>c.set===x.uid).map(ownCard);
+  body.replaceChildren(
+    el('p',{className:'meta',textContent:x.pub?'Опубликован: карты выпадают из паков и наград.':'Черновик: карты пока никому не выпадают.'}),
+    el('button',{className:'pill all',textContent:x.pub?'Снять с публикации':'Опубликовать',onclick:()=>{
+      if(!x.pub&&!list.some(c=>c.r<5))return toast('Сначала добавь хотя бы одну карту, не мифическую');
+      changeSet(x,{pub:!x.pub});
+    }}),
+    el('div',{className:'cardgrid'},...list.map(c=>el('button',{ariaLabel:c.name,onclick:()=>editCard(x,c.doc)},cardView(c))),
+      el('button',{className:'slot',ariaLabel:'Добавить карту',textContent:'+',onclick:()=>editCard(x)})),
+    el('button',{className:'row',textContent:'Переименовать набор',onclick:async()=>{const n=await ask('Название набора',x.name,'Сохранить');if(n)changeSet(x,{name:n.slice(0,30)})}}),
+    ...(list.length?[]:[el('button',{className:'row',textContent:'Удалить пустой набор',onclick:async()=>{
+      try{await aref(x.id).delete();mySets=mySets.filter(y=>y!==x);dropSet()}catch(e){fail(e)}}})]));
+});
+setTimeout(()=>{$('workback').onclick=()=>openSet?dropSet():workPage.close()});
+
+function pickImage(){
+  return dialog('Картинка для карты',(box,end)=>{
+    const f=el('input',{type:'file',accept:'image/*',hidden:true,id:'cardfile'});f.onchange=()=>{if(f.files[0])end(f.files[0])};
+    box.append(f,el('button',{textContent:'Фото из телефона',onclick:()=>f.click()}),el('button',{textContent:'Из страниц манги',onclick:()=>end('manga')}));
+  });
+}
+async function chooseImage(){
+  const from=await pickImage();if(from!=='manga')return from;
+  const it=await pickPage();return it?fetchBlob(it.a):null;
+}
+/* the card is edited as it will look: drag the picture, type the name, pick the rarity */
+function editor(draft,bmp){
+  const W=600,H=840,base=Math.max(W/bmp.width,H/bmp.height);
+  if(draft.fresh){draft.z=1;draft.x=(W-bmp.width*base)/2;draft.y=(H-bmp.height*base)/2;draft.fresh=false}
+  const c=el('canvas',{width:W,height:H,className:'art'}),g=c.getContext('2d');
+  const draw=()=>{const k=base*draft.z;draft.x=Math.min(0,Math.max(W-bmp.width*k,draft.x));draft.y=Math.min(0,Math.max(H-bmp.height*k,draft.y));g.clearRect(0,0,W,H);g.drawImage(bmp,draft.x,draft.y,bmp.width*k,bmp.height*k)};
+  const frame=el('img',{className:'fr',alt:''}),name=el('b'),marks=el('em');
+  const card=el('span',{className:'tcard editing'},c,el('span',{className:'shade'}),frame,
+    el('span',{className:'cap'},name,marks,el('small',{textContent:'★ '+String(draft.n).padStart(3,'0')})));
+  const rar=el('div',{className:'rarpick'});
+  const paint=()=>{
+    card.style.setProperty('--rc',RAR[draft.r][1]);frame.src=CARD_FRAMES[draft.r];name.textContent=draft.name||'Название';marks.textContent='♦'.repeat(draft.r+1);
+    rar.replaceChildren(...RAR.map(([t,col],i)=>{const b=el('button',{type:'button',textContent:t,className:i===draft.r?'on':'',onclick:()=>{draft.r=i;paint()}});b.style.setProperty('--rc',col);return b}));
+  };
+  let last=null;
+  c.onpointerdown=e=>{last=e;c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!last)return;const k=W/c.getBoundingClientRect().width;draft.x+=(e.clientX-last.clientX)*k;draft.y+=(e.clientY-last.clientY)*k;last=e;draft.moved=true;draw()};
+  c.onpointerup=c.onpointercancel=()=>{last=null};
+  const range=el('input',{type:'range',min:1,max:4,step:.01,value:draft.z});range.ariaLabel='Масштаб';
+  range.oninput=()=>{const nz=+range.value,f=nz/draft.z;draft.x=W/2-(W/2-draft.x)*f;draft.y=H/2-(H/2-draft.y)*f;draft.z=nz;draft.moved=true;draw()};
+  const title=el('input',{type:'text',value:draft.name,maxLength:28,placeholder:'Название карты'});title.ariaLabel='Название карты';
+  title.oninput=()=>{draft.name=title.value;paint()};
+  const text=el('textarea',{value:draft.text,maxLength:140,rows:2,placeholder:'Описание, по желанию'});text.ariaLabel='Описание';
+  text.oninput=()=>draft.text=text.value;
+  const shown=dialog(draft.doc?'Карта':'Новая карта',(box,end)=>{
+    draw();paint();
+    box.append(el('div',{className:'bigcard'},card),el('div',{className:'meta',textContent:'Двигай картинку пальцем, масштаб ползунком.'}),range,
+      el('button',{textContent:'Сменить картинку',onclick:()=>end('image')}),title,text,rar,
+      el('small',{className:'meta',textContent:'Мифические не падают из паков: они станут наградой за большой набор на следующем этапе.'}),
+      el('button',{className:'pill save',textContent:'Сохранить',onclick:()=>{
+        if(!draft.name.trim())return toast('Впиши название');
+        draft.out=c;end('save');
+      }}),
+      ...(draft.doc?[el('button',{textContent:'Удалить карту',onclick:()=>end('delete')})]:[]));
+  });
+  $('modal').onclick=null; /* a stray tap beside the sheet must not lose the work */
+  return shown;
+}
+let editing=false;
+async function editCard(x,doc){
+  if(editing)return;editing=true;
+  let bmp=null;
+  try{
+    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:doc?.r??0,n:doc?.n||1+Math.max(0,...myCards.map(c=>c.n||0)),fresh:true,moved:!doc};
+    const first=doc?await fetchBlob(doc.a):await chooseImage();if(!first)return;
+    bmp=await createImageBitmap(first);
+    for(;;){
+      const what=await editor(draft,bmp);$('box').scrollTop=0;
+      if(what==='image'){
+        const b=await chooseImage();if(b){bmp.close();bmp=await createImageBitmap(b);draft.fresh=true;draft.moved=true}
+        continue;
+      }
+      if(what==='delete'){
+        if(!await sure('Удалить карту?','«'+doc.name+'» исчезнет из набора и из альбома. Перья за неё не возвращаются.','Удалить'))continue;
+        await aref(doc.id).delete();assets.delete(doc.a).catch(()=>{});myCards=myCards.filter(c=>c!==doc);drawMail();toast('Карта удалена');return;
+      }
+      if(what!=='save')return;
+      if(draft.r===5&&myCards.some(c=>c.set===x.uid&&c.r===5&&c!==doc)){toast('В наборе может быть только одна мифическая карта');continue}
+      toast('Сохраняю карту…');
+      let pic=doc?.a;
+      if(draft.moved||!doc)pic=(await put(await new Promise((ok,no)=>draft.out.toBlob(b=>b?ok(b):no(new Error('не удалось сжать')),'image/webp',.86)))).id;
+      const card={kind:'mycard',uid:doc?.uid||uid(),set:x.uid,name:draft.name.trim(),text:draft.text.trim(),r:draft.r,n:draft.n,a:pic,created:doc?.created||Date.now()};
+      const r=doc?aref(doc.id):aref();await r.set(card);
+      if(doc&&doc.a!==pic)assets.delete(doc.a).catch(()=>{});
+      myCards=myCards.filter(c=>c.uid!==card.uid).concat({...card,id:r.id}).sort((a,b)=>a.n-b.n);drawMail();toast('Карта сохранена');return;
+    }
+  }catch(e){fail(e)}
+  finally{bmp?.close();editing=false}
+}
+
 function drawMail(){
   const n=letters().length,b=$('mailbtn');b.dataset.n=n>99?'99+':n||'';
-  mailPage.draw();albumPage.draw();
+  mailPage.draw();albumPage.draw();workPage.draw();
 }
 
 /* ---- achievements and the frames they open ---- */
@@ -1940,12 +2081,16 @@ async function pickAvatar(){
   if(from==='gallery')await fromGallery();
 }
 async function fromGallery(){
+  const it=await pickPage();
+  if(it)try{await cropAvatar(await fetchBlob(it.a))}catch(e){fail(e)}
+}
+async function pickPage(){
   const list=albums.filter(a=>a.count).sort(byName);
   if(!list.length){toast('Пока нет загруженных страниц');return}
   const id=await choose('Из какой манги?',list.map(a=>[a.id,a.name]));if(!id)return;
   let pics;try{pics=(await aref(id).collection('items').get()).docs.map(d=>({...d.data(),id:d.id})).sort((x,y)=>x.ord-y.ord)}catch(e){fail(e);return}
   const it=await dialog('Выбери картинку',(box,end)=>box.append(el('div',{className:'grid'},...pics.map(p=>el('button',{className:'ph',onclick:()=>end(p)},el('img',{src:thumb(p),alt:p.name,loading:'lazy',decoding:'async'}))))));
-  if(it)try{await cropAvatar(await fetchBlob(it.a))}catch(e){fail(e)}
+  return it;
 }
 /* drag to move, slider to zoom; the square that is seen is what gets saved */
 async function cropAvatar(blob){
@@ -2062,7 +2207,7 @@ document.addEventListener('visibilitychange',()=>{
   db.collection(base).onSnapshot(s=>{
     if(!s.metadata.fromCache||s.size)clearTimeout(slow);else return;
     const docs=s.docs.map(x=>({...x.data(),id:x.id}));
-    settings=docs.find(x=>x.kind==='settings')||{};prefs=docs.find(x=>x.kind==='prefs')||{};profile=docs.find(x=>x.kind==='profile')||{};stats=docs.find(x=>x.kind==='stats')||{};albums=docs.filter(x=>!['settings','prefs','title','profile','stats'].includes(x.kind)&&(x.kind==='manga'||x.count>0));titles=docs.filter(x=>x.kind==='title');
+    settings=docs.find(x=>x.kind==='settings')||{};prefs=docs.find(x=>x.kind==='prefs')||{};profile=docs.find(x=>x.kind==='profile')||{};stats=docs.find(x=>x.kind==='stats')||{};albums=docs.filter(x=>!['settings','prefs','title','profile','stats','cardset','mycard'].includes(x.kind)&&(x.kind==='manga'||x.count>0));titles=docs.filter(x=>x.kind==='title');mySets=docs.filter(x=>x.kind==='cardset').sort((a,b)=>a.created-b.created);myCards=docs.filter(x=>x.kind==='mycard').sort((a,b)=>a.n-b.n);drawMail();
     if(!decided&&(settings.pin||!s.metadata.fromCache||s.size)){decided=true;lock(!!settings.pin)}
     if(cur){if(album())renderAlbum();else if(!s.metadata.fromCache&&!busy)closeAlbum()}else renderHome();
     if(!s.metadata.fromCache)checkAwards();
