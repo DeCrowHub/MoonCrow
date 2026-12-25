@@ -1394,7 +1394,7 @@ const LEVEL_PAY=50,AWARD_PAY=[5,10,20,35,60,150,400];
 const awardPay=id=>{for(const l of LINES){const i=l.steps.findIndex(st=>l.key+st===id);if(i>=0)return AWARD_PAY[l.key==='all'?6:i]}return 0};
 const mine=()=>profile.own||[];
 const worn=slot=>mine().includes(profile[slot])&&GOODS[profile[slot]]?.slot===slot?profile[slot]:'';
-const earnedFeathers=(p=profile)=>(p.daily?.total||0)+LEVEL_PAY*Math.max(0,(p.lvlPaid||1)-1)+(p.ach||[]).reduce((n,id)=>n+awardPay(id),0);
+const earnedFeathers=(p=profile)=>(p.test||0)+(p.daily?.total||0)+LEVEL_PAY*Math.max(0,(p.lvlPaid||1)-1)+(p.ach||[]).reduce((n,id)=>n+awardPay(id),0);
 const feathers=()=>Math.max(0,earnedFeathers()-mine().reduce((n,id)=>n+(GOODS[id]?.price||0),0));
 const FEATHER='<svg class="ft" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 3C11 4 6 9 5 17l-2 4 2 .5 2-3c8 0 13-6 13-15.5z"/></svg>';
 const money=n=>{const s=el('span',{className:'money'});s.innerHTML=FEATHER;s.append(el('b',{textContent:n}));return s};
@@ -1499,7 +1499,7 @@ async function checkAwards(){
   if((!fresh.length&&!paid)||saving)return;
   saving=true;
   const change={got:[...new Set([...(profile.got||[]),...got])],ach,lvlPaid},known=profile.id;
-  const gain=earnedFeathers({lvlPaid,ach,daily:profile.daily})-earnedFeathers();
+  const gain=earnedFeathers({lvlPaid,ach,daily:profile.daily,test:profile.test})-earnedFeathers();
   try{
     profile={...profile,id:'profile',kind:'profile',...change};
     if(known)await aref('profile').update(change);else await aref('profile').set({kind:'profile',...change});
@@ -1655,9 +1655,15 @@ function settingsCard(){
   const groups=[['Вид',[['look','Оформление: '+LOOKS[document.documentElement.dataset.look||'']],['grid','Размер сетки: '+GRIDS[gridKey()][0]],['sort','Сортировка: '+SORTS[sort]],['blur','Размытие обложек']]],
     ['Файлы',[['compress','Сжимать большие картинки: '+(compress?'да':'нет')],['backup','Полная копия'],['restore','Восстановить из копии']]],
     ['Защита',[['pin',settings.pin?'Изменить или убрать PIN':'Поставить PIN']]],
-    ...(window.MC?.diag?[['Помощь',[['diag','Диагностика']]]]:[])];
+    ...(window.MC?.diag?[['Помощь',[['diag','Диагностика']]]]:[]),
+    ['Тестирование',[['testpay','Начислить 5000 перьев'],['testreset','Сбросить покупки и тестовые перья']]]];
   return el('div',{},...groups.map(([name,rows])=>el('section',{className:'card'},el('h3',{textContent:name}),...rows.map(([v,t])=>btn(t,MENU[v]||'gear',async()=>{
     if(v==='diag')return diagSheet();
+    if(v==='testpay'){await saveProfile({test:(profile.test||0)+5000});return toast('Начислено 5000 перьев')}
+    if(v==='testreset'){
+      if(!await sure('Сбросить?','Все покупки и тестовые перья исчезнут. Заработанное за уровни, достижения и календарь останется.','Сбросить'))return;
+      await saveProfile({own:[],bg:'',title:'',badge:'',test:0,frame:GOODS[profile.frame]?'none':profile.frame||'none'});return toast('Покупки сброшены');
+    }
     if(v==='backup')closeCab();
     await runMenu(v);if(cabOpen)renderCabinet();
   },{className:'row'})))));
