@@ -81,7 +81,7 @@ header:has(#up:not([hidden])) .hbtn{display:none}#shopbtn{height:34px;padding:0 
 #mailbtn:not([data-n=""])::after{content:attr(data-n);position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:#fff;font:700 10px/17px system-ui}
 @media(max-width:430px){header h1.app{font-size:19px}header .crow{width:28px;height:28px}}
 .sheetpage{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;overscroll-behavior:contain;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}.sheetpage[hidden]{display:none}.pagebody{max-width:560px;margin:auto}
-#shopbody .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+#shopbody .tabs{display:grid;grid-template-columns:repeat(4,1fr)}
 .tcard{display:block;position:relative;width:100%;aspect-ratio:5/7;container-type:inline-size;border-radius:6%/4.3%;overflow:hidden;background:#141112}
 .tcard img{position:absolute;inset:0;width:100%;height:100%;display:block}.tcard .art{object-fit:cover}
 .tcard .num{position:absolute;left:28%;right:28%;transform:translateY(-50%);text-align:center;white-space:nowrap;font:700 5cqw/1 system-ui,sans-serif;letter-spacing:.04em}
@@ -96,7 +96,7 @@ header:has(#up:not([hidden])) .hbtn{display:none}#shopbtn{height:34px;padding:0 
 .ccols{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0}#box .ccols button{aspect-ratio:1;min-height:0;padding:0;border:2px solid transparent;border-radius:50%}#box .ccols button.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
 .prog{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;width:100%}.prog i{display:block;height:100%;background:var(--acc)}
 .progline{display:flex;flex-direction:column;gap:4px;width:100%}.progline small{color:var(--mute)}
-#hub{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}#hub[hidden]{display:none}
+#hub{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px;max-width:100% calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}#hub[hidden]{display:none}
 #hub button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:0;background:none;border-radius:9px;color:var(--mute);font-size:12px}#hub button.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent)}
 #hub .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #hub button[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:var(--on);font:700 10px/17px system-ui}
@@ -110,6 +110,18 @@ header:has(#up:not([hidden])) .hbtn{display:none}#shopbtn{height:34px;padding:0 
 .bigcard.edit{width:min(210px,56vw)}.numrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}.numrow span{color:var(--mute);font-size:14px}#box .numrow input{flex:1;min-width:0}
 #box label.numrow{display:flex;margin:0 0 8px}#box>.pill.save{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px var(--card),0 24px 0 8px var(--card)}
 #box>button.again:disabled{opacity:.5}#box>button.buy:not(.pill){text-align:center}
+.gift::before{content:'';position:absolute;top:5px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--acc)}
+#hub #me{width:auto;height:auto;padding:2px}#hub #me.on{color:var(--ink)}#hub #me .face svg{width:32px;height:32px;margin:-6px 0}
+header [hidden]{display:none!important}header:has(#secbtn){position:relative}
+#secbtn{flex:none;display:flex;align-items:center;gap:6px;min-height:40px;padding:8px 10px 8px 14px;border:1px solid var(--line);border-radius:20px;background:var(--panel);font-weight:500;white-space:nowrap}#secbtn .ic{width:16px;height:16px}
+header #tabs{position:absolute;z-index:4;right:0;top:calc(100% - 14px);min-width:180px;margin:0;display:flex;flex-direction:column;gap:2px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 34px -10px #000}
+header #tabs button{flex:none;text-align:left;justify-content:flex-start;border:0;border-radius:9px;min-height:46px;padding:10px 14px;color:var(--mute);background:none}header #tabs button.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent)}
+body.over #selbar{display:none}#wear{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.shardbal{display:flex;align-items:baseline;gap:8px}.shardbal b{font:700 30px "Cormorant Garamond",Georgia,serif}.shardbal small{color:var(--mute)}
+.spk .env{color:var(--acc)}.spk .pill:disabled{opacity:.45}
+.cardgrid button.offer small{display:block;margin-top:4px;font-size:12px;color:var(--ink);text-align:center}.cardgrid button.offer.poor small{color:var(--mute)}.cardgrid button.offer.poor .tcard{filter:brightness(.6)}
+.rarchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rarchips button{border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:13px;background:var(--panel)}.rarchips button.on{border-color:currentColor}
+#box label.onlyrow{display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--ink);font-size:14px}#box label.onlyrow input{flex:none;width:20px;height:20px;accent-color:var(--acc)}
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#box .skins button{display:block;padding:4px;border:1px solid var(--line);border-radius:10px;background:none;text-align:center;min-width:0}#box .skins button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.skins small{display:block;margin-top:6px}#box .rarpick.four{grid-template-columns:repeat(4,1fr)}#box .four button{padding-left:0;padding-right:0;font-size:11px}
 .tcard.r3,.tcard.r4,.tcard.r5{box-shadow:0 0 10px color-mix(in srgb,var(--rc) 75%,transparent)}
 .tcard.locked{box-shadow:none}.tcard.locked .fr{opacity:.4}.tcard i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 34cqw Georgia,serif;font-style:normal;color:color-mix(in srgb,var(--rc) 60%,transparent)}
@@ -180,9 +192,11 @@ button.author{padding:4px 0;border:0;background:none;color:var(--acc);font-size:
 <button id="up" class="round" aria-label="Назад" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <span id="logo"><svg class="crow" viewBox="180 120 740 740" aria-hidden="true"><path style="fill:var(--acc,#b8474f)" d="M535.6 151.0A300 300 0 1 0 823.4 593.6A265 265 0 0 1 535.6 151.0Z"/><g transform="translate(1060 0) scale(-1 1)"><g transform="translate(55 40) scale(.93)"><path style="fill:var(--ink)" fill-rule="evenodd" d="M551.5 592.8L542.0 590.5Q599.5 625.5 633.2 643.0Q667.0 660.5 701.5 675.5Q736.0 690.5 736.0 690.5L791.5 709.5Q677.5 612.0 663.5 609.5Q649.5 607.0 631.2 600.0Q613.0 593.0 597.5 595.0Q582.0 597.0 571.5 596.0Q561.0 595.0 561.0 595.0ZM335.5 249.2Q326.5 255.5 316.8 267.0Q307.0 278.5 292.0 307.0Q277.0 335.5 277.0 335.5L260.5 358.5L280.0 354.5Q266.0 380.0 261.5 394.5Q257.0 409.0 257.0 409.0L257.5 411.5Q268.0 400.5 268.0 400.5L276.0 396.5Q268.0 419.5 266.0 430.2Q264.0 441.0 263.8 455.2Q263.5 469.5 265.2 481.5Q267.0 493.5 270.0 503.5Q273.0 513.5 273.0 513.5L279.5 527.0L282.0 496.5L284.0 496.0Q290.0 517.5 296.8 532.5Q303.5 547.5 309.0 556.5Q314.5 565.5 323.2 576.8Q332.0 588.0 345.8 601.2Q359.5 614.5 377.5 627.5Q395.5 640.5 395.5 640.5L430.5 711.5Q398.0 758.5 389.0 769.0Q380.0 779.5 371.5 782.5Q363.0 785.5 348.8 785.0Q334.5 784.5 331.5 785.2Q328.5 786.0 322.2 790.5Q316.0 795.0 316.0 795.0L310.5 804.5L365.5 804.5Q371.0 796.0 377.5 790.2Q384.0 784.5 394.5 781.5Q405.0 778.5 427.8 748.0Q450.5 717.5 450.5 717.5L466.5 704.0L461.0 669.5Q474.0 685.0 474.0 685.0L491.5 715.0Q467.0 758.5 461.0 767.8Q455.0 777.0 449.8 781.5Q444.5 786.0 437.0 787.8Q429.5 789.5 412.5 789.2Q395.5 789.0 389.5 792.8Q383.5 796.5 383.5 796.5L378.0 804.5L518.0 804.5Q514.5 798.0 510.2 794.5Q506.0 791.0 503.5 790.2Q501.0 789.5 490.5 790.0Q480.0 790.5 477.8 789.8Q475.5 789.0 475.5 789.0L472.0 783.5Q513.5 719.5 513.5 719.5L528.5 707.5L532.0 677.5Q581.0 691.5 616.0 731.0Q651.0 770.5 661.0 777.0Q671.0 783.5 681.0 786.5Q691.0 789.5 691.0 789.5L707.5 789.5L647.5 712.5Q728.5 788.0 734.0 791.8Q739.5 795.5 751.5 800.5Q763.5 805.5 771.8 807.0Q780.0 808.5 790.0 808.5Q800.0 808.5 800.0 808.5L819.5 804.5Q694.0 686.5 667.0 674.8Q640.0 663.0 618.0 652.0Q596.0 641.0 557.8 618.5Q519.5 596.0 504.2 595.5Q489.0 595.0 489.0 595.0L459.0 587.0L475.5 610.0L474.0 611.0Q433.0 586.0 416.0 570.2Q399.0 554.5 389.0 541.2Q379.0 528.0 372.2 515.5Q365.5 503.0 361.0 488.5Q356.5 474.0 356.0 462.0Q355.5 450.0 357.5 441.5Q359.5 433.0 363.8 425.8Q368.0 418.5 375.8 412.0Q383.5 405.5 383.5 405.5L406.5 398.5Q390.5 409.5 382.8 419.2Q375.0 429.0 372.5 437.5Q370.0 446.0 370.5 458.0Q371.0 470.0 375.0 482.0Q379.0 494.0 385.0 504.5Q391.0 515.0 399.5 525.5Q408.0 536.0 420.8 546.8Q433.5 557.5 444.2 563.5Q455.0 569.5 462.8 572.5Q470.5 575.5 478.8 577.5Q487.0 579.5 487.0 579.5L504.5 580.5Q465.0 543.5 457.2 534.0Q449.5 524.5 449.5 524.5L440.5 509.5Q482.5 544.5 501.8 556.0Q521.0 567.5 530.8 571.5Q540.5 575.5 550.0 578.0Q559.5 580.5 566.5 581.5Q573.5 582.5 573.5 582.5L592.0 582.0Q557.0 553.5 545.2 541.5Q533.5 529.5 533.5 529.5L526.0 519.0Q579.0 557.5 602.5 570.5Q626.0 583.5 646.2 590.5Q666.5 597.5 674.5 599.0Q682.5 600.5 682.5 600.5L702.0 601.0Q591.5 496.0 576.0 476.5Q560.5 457.0 545.0 441.0Q529.5 425.0 509.5 410.0Q489.5 395.0 472.0 387.0Q454.5 379.0 447.0 369.8Q439.5 360.5 437.5 356.0Q435.5 351.5 435.0 345.5Q434.5 339.5 436.8 333.8Q439.0 328.0 444.2 322.0Q449.5 316.0 455.0 313.2Q460.5 310.5 494.8 306.8Q529.0 303.0 529.0 303.0L539.5 306.0Q536.5 297.5 531.5 291.5Q526.5 285.5 519.8 280.8Q513.0 276.0 506.0 273.0Q499.0 270.0 477.0 265.5Q455.0 261.0 449.5 255.8Q444.0 250.5 438.0 246.8Q432.0 243.0 418.2 238.5Q404.5 234.0 391.8 233.5Q379.0 233.0 372.5 234.0Q366.0 235.0 355.2 239.0Q344.5 243.0 335.5 249.2ZM390.0 269.0L386.5 267.0Q407.5 265.5 407.5 265.5L429.0 274.0Q415.0 284.0 411.2 284.2Q407.5 284.5 404.8 283.2Q402.0 282.0 397.8 276.5Q393.5 271.0 393.5 271.0Z"/><ellipse fill="#c8323f" cx="408" cy="275" rx="17" ry="11"/></g></g></svg></span>
 <h1 id="htitle" class="app">MoonCrow</h1>
-<button id="mailbtn" class="hbtn" aria-label="Почта"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></button>
-<button id="cardbookbtn" class="hbtn" aria-label="Альбом"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 4v12"/></svg></button>
-<button id="shopbtn" aria-label="Магазин"><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="money"></span></button>
+<button id="secbtn" aria-haspopup="true" aria-expanded="false" aria-label="Раздел"><span id="secname">Аниме 1</span><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+<div class="tabs" id="tabs" hidden></div>
+<button id="mailbtn" class="hbtn" hidden aria-label="Почта"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></button>
+<button id="cardbookbtn" class="hbtn" hidden aria-label="Альбом"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 4v12"/></svg></button>
+<button id="shopbtn" aria-label="Магазин" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="money"></span></button>
 <button id="menu" class="round" aria-label="Меню" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/></svg></button>
 </header>
 <div id="prog" hidden><div><span id="ptext"></span><progress id="pbar" max="1" value="0"></progress></div><button id="pstop">Стоп</button></div>
@@ -220,7 +234,7 @@ button.author{padding:4px 0;border:0;background:none;color:var(--acc);font-size:
 <div id="cardbook" class="sheetpage" hidden><div class="cabhead"><button id="cardbookback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Альбом</h2><button id="workbtn" class="pill">Мои наборы</button></div><div id="cardbookbody" class="pagebody"></div></div>
 <div id="work" class="sheetpage" hidden><div class="cabhead"><button id="workback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2 id="worktitle">Мои наборы</h2></div><div id="workbody" class="pagebody"></div></div>
 <div id="shop" hidden><div class="cabhead"><button id="shopback" class="round" aria-label="Назад"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h2>Магазин</h2><span id="shopcoins"></span></div><div id="shopbody"></div></div>
-<nav id="nav"><div class="tabs" id="tabs"></div><button id="me" aria-label="Личный кабинет"></button></nav>
+<nav id="nav" hidden></nav>
 <input type="file" id="avpick" accept="image/*" hidden>
 <input type="file" id="restore" multiple accept=".zip" hidden>
 
@@ -264,7 +278,7 @@ button.author{padding:4px 0;border:0;background:none;color:var(--acc);font-size:
   <img id="simg" alt="">
   <div class="sbar"><button id="sprev">← Назад</button><button id="splay"></button><button id="snext">Дальше →</button><button id="stime"></button></div>
 </div>
-<nav id="hub" aria-label="Разделы" hidden></nav>
+<nav id="hub" aria-label="Разделы"><button type="button" id="me" data-k="cab" aria-label="Личный кабинет"></button></nav>
 <div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="lock"><p id="lmsg">Открываю MoonCrow…</p><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" hidden><button id="lok" class="pill" hidden>Войти</button></div>
@@ -508,10 +522,10 @@ const editTags=(title,current)=>dialog(title,(box,end)=>{
 });
 
 /* catalogs: cover, name and link, no video */
-const CATS={'':'Манга',anime:'Аниме 1',anime2:'Аниме 2'};
+const CATS={anime:'Аниме 1',anime2:'Аниме 2','':'Манга'},ROOT='anime';
 const isAnime=k=>k==='anime'||k==='anime2';
 const CSORT={rating:'По оценке',fresh:'Дата: новые',old:'Дата: старые',name:'По названию',added:'Недавно добавленные'};
-let cstat='',cat='',titles=[],cfav=false,closeCat=()=>{},csort='fresh';const csortKey=()=>isAnime(cat)?'cn.csort.'+cat:'cn.csort';const ctags=new Set();
+let cstat='',cat='anime',titles=[],cfav=false,closeCat=()=>{},csort='fresh';const csortKey=()=>isAnime(cat)?'cn.csort.'+cat:'cn.csort';const ctags=new Set();
 const catTags=()=>uniq(titles.filter(t=>t.cat===cat).flatMap(t=>t.tags||[]));
 const webUrl=v=>{v=v.trim();if(!v)return'';if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{const u=new URL(v);if(u.protocol==='http:')u.protocol='https:';return u.protocol==='https:'&&u.hostname.includes('.')?u.href:null}catch{return null}};
 const day=d=>d?d.split('-').reverse().join('.'):'';
@@ -571,11 +585,18 @@ function byNameLate(a,b){return a.name.localeCompare(b.name,'ru',{numeric:true})
 function switchTab(k){
   if(k===cat)return;
   if(picking)stopPick();
-  if(cat&&!k){closeCat();return}
-  const was=cat;cat=k;cstat='';ctags.clear();cfav=false;$('cfind').value='';$('scroll').scrollTop=0;
-  if(!was)closeCat=layer(()=>{cat='';ctags.clear();homeHeader();renderHome()});
+  if(k===ROOT&&inTab){closeCat();return}
+  cat=k;cstat='';ctags.clear();cfav=false;$('cfind').value='';$('scroll').scrollTop=0;
+  /* back leads from any other section to the first one */
+  if(!inTab&&k!==ROOT){inTab=true;closeCat=layer(()=>{inTab=false;cat=ROOT;cstat='';ctags.clear();cfav=false;homeHeader();renderHome()})}
   homeHeader();renderHome();
 }
+let inTab=false;
+function secMenu(open){$('tabs').hidden=!open;$('secbtn').ariaExpanded=!!open}
+setTimeout(()=>{
+  $('secbtn').onclick=e=>{e.stopPropagation();secMenu($('tabs').hidden)};
+  addEventListener('click',()=>secMenu(false));
+});
 function poster(t){
   const c=el('div',{className:'cover'});
   if(t.cover)c.append(el('img',{src:src(t.cover),alt:'',loading:'lazy'}));else c.append(el('span',{textContent:t.name}));
@@ -755,7 +776,7 @@ function homeHeader(){
   const sub=openSer||openAut;
   setBtn($('add'),cat?'Тайтл':'Манга','plus');$('add').ariaLabel=cat?'Добавить тайтл':'Добавить мангу';
   $('up').hidden=!sub;$('logo').hidden=!!sub;$('add').hidden=!!sub;
-  $('me').hidden=!!sub;$('menu').hidden=true;
+  $('secbtn').hidden=!!sub;$('menu').hidden=true;$('secname').textContent=CATS[cat];secMenu(false);
   $('htitle').className=sub?'':'app';$('htitle').textContent=sub||'MoonCrow';
 }
 function openSeries(name){
@@ -776,7 +797,7 @@ function fitsHome(a){
 async function renderHome(){
   if(cur)return;
   const inside=!!(openSer||openAut);
-  $('tabs').hidden=inside;$('tabs').replaceChildren(...Object.entries(CATS).map(([k,t])=>chip(t,cat===k,()=>{if(cabOpen)closeCab();switchTab(k)})));
+  $('secbtn').hidden=inside;$('secname').textContent=CATS[cat];$('tabs').replaceChildren(...Object.entries(CATS).map(([k,t])=>chip(t,cat===k,()=>{if(cabOpen)closeCab();switchTab(k)})));
   $('home').hidden=!!cat;$('catalog').hidden=!cat;
   if(cat){++hseq;renderCatalog();return}
   const seq=++hseq,q=norm($('hfind').value),tags=allTags(),sel=[...htags].filter(t=>tags.includes(t));
@@ -867,8 +888,8 @@ function renderAlbum(){
 }
 let closeAlbum;
 function openAlbum(id,startTags,startItem){
-  cur=id;$('tabs').hidden=true;items=[];tagf.clear();(startTags||[]).forEach(t=>tagf.add(t));selecting=false;picked.clear();$('find').value='';
-  $('home').hidden=true;$('album').hidden=false;$('up').hidden=false;$('logo').hidden=true;$('add').hidden=true;$('me').hidden=true;$('menu').hidden=false;$('htitle').className='';
+  cur=id;$('secbtn').hidden=true;secMenu(false);items=[];tagf.clear();(startTags||[]).forEach(t=>tagf.add(t));selecting=false;picked.clear();$('find').value='';
+  $('home').hidden=true;$('album').hidden=false;$('up').hidden=false;$('logo').hidden=true;$('add').hidden=true;$('menu').hidden=false;$('htitle').className='';
   $('scroll').scrollTop=0;
   closeAlbum=layer(()=>{selecting=false;picked.clear();unsub&&unsub();unsub=null;cur=null;items=[];$('grid').replaceChildren();
     $('home').hidden=false;cache.clear();$('album').hidden=true;homeHeader();renderHome()});
@@ -1541,8 +1562,8 @@ function renderShop(){
     }},pic,el('b',{textContent:g.name}),has?el('small',{textContent:on?'Надето · снять':'Надеть'}):money(g.price));
   });
   $('shopbody').replaceChildren(
-    el('div',{className:'tabs'},...[['pack','Паки'],['bg','Фоны'],['frame','Рамки'],['title','Титулы'],['badge','Значки'],['cal','Календарь']].map(([k,t])=>chip(t,shopTab===k,()=>{shopTab=k;$('shop').scrollTop=0;renderShop()}))),
-    ...(shopTab==='pack'?[packView(),setPacks()]:shopTab==='cal'?[calendarView()]:[el('div',{className:'goods'},...items),
+    el('div',{className:'tabs'},...[['pack','Паки'],['shard','Обрывки'],['bg','Фоны'],['frame','Рамки'],['title','Титулы'],['badge','Значки'],['cal','Календарь']].map(([k,t])=>chip(t,shopTab===k,()=>{shopTab=k;$('shop').scrollTop=0;renderShop()}))),
+    ...(shopTab==='pack'?[packView(),setPacks()]:shopTab==='shard'?shardView():shopTab==='cal'?[calendarView()]:[el('div',{className:'goods'},...items),
     el('p',{className:'meta',textContent:'Перья даются за уровни ('+LEVEL_PAY+'), достижения (от '+AWARD_PAY[0]+' до '+AWARD_PAY[6]+') и за вход в календаре.'})]));
   $('shop').scrollTop=top;
 }
@@ -1622,9 +1643,12 @@ const liveCards=()=>{const g=new Set(profile.gone||[]);return CARDS.filter(c=>!g
 const allCards=()=>[...liveCards(),...myCards.map(ownCard)];
 const setList=()=>[...SETS.map((name,i)=>({key:i,name,pub:true,list:liveCards().filter(c=>c.set===i)})),
   ...mySets.map(x=>({key:x.uid,name:x.name,own:x,pub:x.pub,list:inSet(x.uid).map(ownCard)}))];
-const normal=list=>list.filter(c=>c.r<5);
+const normal=list=>list.filter(c=>c.r<5&&!c.doc?.special);
 const inSet=id=>myCards.filter(c=>c.set===id).sort((a,b)=>a.n-b.n||a.created-b.created);
 const SPACK_PRICE=200,SPACK_MIN=5,SET_MIN=10,MYTH_MIN=20;
+/* a repeated card turns into shards; they buy what luck does not give */
+const SHARD=[5,10,20,50,120,0],SHARD_COST=[20,40,80,200,500],SHARD_PACKS=[[3,'Эпический пак',250],[4,'Легендарный пак',600]];
+const shards=()=>profile.shards||0;
 const findCard=id=>allCards().find(c=>c.id===id);
 const inPlay=()=>[...liveCards(),...myCards.filter(d=>mySets.some(x=>x.uid===d.set&&x.pub)).map(ownCard)];
 const setName=k=>typeof k==='number'?SETS[k]:mySets.find(x=>x.uid===k)?.name||'Свой набор';
@@ -1642,10 +1666,10 @@ function pickCard(r,set){
 function packRarities(){const r=[pickRarity(),pickRarity(),pickRarity()];if(r.every(x=>x<2))r[2]=pickRarity(2);return r}
 /* one batch of rewards is worked out first and saved in one write */
 function batch(){
-  const cards={...have()},sets=[...(profile.sets||[])],found=[],extra=[];let dust=profile.dust||0,gain=0;
+  const cards={...have()},sets=[...(profile.sets||[])],found=[],extra=[];let dust=profile.dust||0,sh=shards(),gain=0;
   const all=list=>list.every(c=>cards[c.id]);
   return{
-    add(c){if(!c)return;const dup=(cards[c.id]||0)>0;cards[c.id]=(cards[c.id]||0)+1;if(dup)dust+=DUST[c.r];found.push({c,dup})},
+    add(c){if(!c)return;const dup=(cards[c.id]||0)>0;cards[c.id]=(cards[c.id]||0)+1;if(dup)sh+=SHARD[c.r];found.push({c,dup})},
     done(){
       for(const g of setList()){
         const list=normal(g.list);if(!g.pub||list.length<SET_MIN||!all(list))continue;
@@ -1653,7 +1677,7 @@ function batch(){
         const myth=g.own&&list.length>=MYTH_MIN&&g.list.find(c=>c.r===5);
         if(myth&&!cards[myth.id]&&!sets.includes('M'+g.key)){sets.push('M'+g.key);extra.push({id:'m:'+g.key,kind:'card',r:5,card:myth.id,from:'набор «'+g.name+'» собран'})}
       }
-      return{cards,sets,dust,found,extra,gain};
+      return{cards,sets,dust,shards:sh,found,extra,gain};
     }
   };
 }
@@ -1674,11 +1698,10 @@ async function reveal(found,title,shop){
   return dialog(title,(box,end)=>{
     const g=shop&&shop.set!==undefined&&setList().find(x=>x.key===shop.set);
     box.append(el('div',{className:'reveal'},...found.map(({c,dup},i)=>{
-      const n=el('div',{},cardView(c),el('small',{textContent:c.name+' · '+RAR[c.r][0]+(dup?' · повтор +'+DUST[c.r]:' · новая')}));n.style.animationDelay=Math.min(i*.12,1.5)+'s';return n;
+      const n=el('div',{},cardView(c),el('small',{textContent:c.name+' · '+RAR[c.r][0]+(dup?' · повтор +'+SHARD[c.r]+' обрывков':' · новая')}));n.style.animationDelay=Math.min(i*.12,1.5)+'s';return n;
     })));
     if(g)box.append(el('div',{className:'progline'},el('small',{textContent:g.name+': '+collected(g)+' из '+g.list.length}),progress2(collected(g),g.list.length)));
-    if(shop)box.append(el('button',{className:'pill again',disabled:!canBuy(shop.set),textContent:'Открыть ещё · '+(shop.set===undefined?PACK_PRICE:SPACK_PRICE),onclick:()=>end(true)}),
-      el('small',{className:'meta',textContent:'Перьев: '+feathers()}));
+    if(shop)box.append(el('button',{className:'pill again',disabled:!shop.ok(),textContent:'Открыть ещё · '+shop.price,onclick:()=>end(true)}),el('small',{className:'meta',textContent:shop.left()}));
     box.append(el('button',{className:shop?'buy':'pill buy',textContent:shop?'Готово':'Отлично',onclick:()=>end()}));
   });
 }
@@ -1693,8 +1716,8 @@ async function claim(list){
       else if(m.kind==='pack')for(const r of packRarities())b.add(pickCard(r));
       else if(GOODS[m.item]&&!own.includes(m.item))own.push(m.item);
     }
-    const{cards,sets,dust,found,extra,gain}=b.done();
-    await saveProfile({cards,sets,dust,own,mail:[...letters().filter(m=>!ids.has(m.id)),...extra]});
+    const{cards,sets,dust,shards,found,extra,gain}=b.done();
+    await saveProfile({cards,sets,dust,shards,own,mail:[...letters().filter(m=>!ids.has(m.id)),...extra]});
     if(letters().some(m=>ids.has(m.id)))return;
     drawMail();
     if(found.length)await reveal(found,found.length>1?'Новые карты':'Новая карта');else toast('Получено');
@@ -1709,16 +1732,72 @@ async function buyPack(set){
     let more=true;
     while(more&&canBuy(set)){
       const b=batch();for(const r of packRarities())b.add(pickCard(r,set));
-      const{cards,sets,dust,found,extra,gain}=b.done(),spent=(profile.spent||0)+price;
-      await saveProfile({cards,sets,dust,spent,mail:[...letters(),...extra]});
+      const r=b.done(),{cards,sets,dust,found,extra,gain}=r,spent=(profile.spent||0)+price;
+      await saveProfile({cards,sets,dust,shards:r.shards,spent,mail:[...letters(),...extra]});
       if(profile.spent!==spent)return;
       drawMail();
-      const shown=reveal(found,'Пак открыт',{set});
+      const shown=reveal(found,'Пак открыт',{set,price,ok:()=>canBuy(set),left:()=>'Перьев: '+feathers()});
       setNews(gain,extra);
       more=await shown;
     }
   }finally{opening=false;if(shopOpen)renderShop()}
 }
+const shardPool=min=>normal(inPlay()).filter(c=>c.r>=min);
+async function buyShardPack(min){
+  const[,,price]=SHARD_PACKS.find(p=>p[0]===min),ok=()=>shards()>=price&&shardPool(min).length>0;
+  if(opening||!ok())return;opening=true;
+  try{
+    let more=true;
+    while(more&&ok()){
+      const b=batch(),pool=shardPool(min);let top=pickCard(pickRarity(min));
+      if(!top||top.r<min)top=pool[Math.floor(Math.random()*pool.length)];
+      b.add(top);b.add(pickCard(pickRarity()));b.add(pickCard(pickRarity()));
+      const r=b.done(),{cards,sets,dust,found,extra,gain}=r,left=r.shards-price;
+      await saveProfile({cards,sets,dust,shards:left,mail:[...letters(),...extra]});
+      if(shards()!==left)return;
+      drawMail();
+      const shown=reveal(found,'Пак открыт',{price,ok,left:()=>'Обрывков: '+shards()});
+      setNews(gain,extra);
+      more=await shown;
+    }
+  }finally{opening=false;if(shopOpen)renderShop()}
+}
+/* a card of your choosing, shards only */
+async function buyCard(c){
+  const cost=SHARD_COST[c.r];
+  if(opening||have()[c.id])return;
+  if(shards()<cost)return toast('Не хватает обрывков: '+(cost-shards()));
+  if(!await sure('Получить карту?','«'+c.name+'» за '+cost+' обрывков.','Получить'))return;
+  if(opening||have()[c.id]||shards()<cost)return;opening=true;
+  try{
+    const b=batch();b.add(c);
+    const r=b.done(),{cards,sets,dust,found,extra,gain}=r,left=r.shards-cost;
+    await saveProfile({cards,sets,dust,shards:left,mail:[...letters(),...extra]});
+    if(shards()!==left)return;
+    drawMail();if(shopOpen)renderShop();
+    const shown=reveal(found,'Новая карта');setNews(gain,extra);await shown;
+  }finally{opening=false}
+}
+let shardRar=null;
+function shardView(){
+  const missing=normalAll().filter(c=>!have()[c.id]),special=missing.filter(c=>c.doc?.special),plain=missing.filter(c=>!c.doc?.special);
+  const rars=[...new Set(plain.map(c=>c.r))].sort();if(!rars.includes(shardRar))shardRar=rars[0];
+  const grid=list=>el('div',{className:'cardgrid'},...list.map(c=>{
+    const cost=SHARD_COST[c.r];
+    return el('button',{className:'offer'+(shards()<cost?' poor':''),ariaLabel:c.name+', '+cost+' обрывков',onclick:()=>buyCard(c)},cardView(c),el('small',{textContent:cost+' обр.'}));
+  }));
+  return[
+    el('div',{className:'card shardbal'},el('b',{textContent:shards()}),el('small',{textContent:'обрывков · даются за повторки'})),
+    ...SHARD_PACKS.map(([min,name,price])=>el('div',{className:'letter spk'},el('span',{className:'env k-card',textContent:'☾'}),
+      el('span',{},el('b',{textContent:name}),el('small',{textContent:'3 карты, одна точно '+RAR[min][0].toLowerCase()+(min<4?' или лучше':'')})),
+      el('button',{className:'pill',disabled:shards()<price||!shardPool(min).length,ariaLabel:name+' за '+price+' обрывков',textContent:price,onclick:e=>{e.target.disabled=true;buyShardPack(min)}}))),
+    ...(special.length?[el('h3',{textContent:'Особые карты'}),el('p',{className:'meta',textContent:'Из паков не падают.'}),grid(special)]:[]),
+    el('h3',{textContent:'Недостающие карты'}),
+    ...(plain.length?[el('div',{className:'chips rarchips'},...rars.map(r=>{const b=chip(RAR[r][0],shardRar===r,()=>{shardRar=r;renderShop()});b.style.color=RAR[r][1];return b})),grid(plain.filter(c=>c.r===shardRar))]
+      :[el('p',{className:'meta',textContent:'Все доступные карты уже собраны.'})])];
+}
+const normalAll=()=>inPlay().filter(c=>c.r<5);
+
 /* one pack per set, under its cover */
 function setPacks(){
   const list=setList().filter(g=>g.pub&&g.list.length);
@@ -1739,7 +1818,7 @@ function packView(){
         el('button',{className:'pill buy',disabled:lack>0,textContent:lack>0?'Не хватает: '+lack:'Открыть за '+PACK_PRICE,onclick:e=>{e.target.disabled=true;buyPack()}}))),
     el('details',{},el('summary',{textContent:'Шансы и повторки'}),
       el('div',{className:'xplist'},...ODDS.map((p,i)=>{const row=el('div',{},el('span',{textContent:RAR[i][0]}),el('b',{textContent:p+'%'}));row.firstChild.style.color=RAR[i][1];return row})),
-      el('p',{className:'meta',textContent:'Повторка возвращает перья: от '+DUST[0]+' до '+DUST[4]+'.'})));
+      el('p',{className:'meta',textContent:'Повторка даёт обрывки: от '+SHARD[0]+' до '+SHARD[4]+'.'})));
 }
 /* pages of mail and album share one way of opening */
 function page(id,draw){
@@ -1767,9 +1846,11 @@ const albumPage=page('cardbook',()=>{
   const look=async c=>{
     const what=await dialog(got[c.id]?c.name:'Карта ещё не выпала',(box,end)=>{
       const k=el('small',{textContent:RAR[c.r][0]+' · набор «'+setName(c.set)+'»'+(got[c.id]?' · у тебя: '+got[c.id]:'')});k.style.color=RAR[c.r][1];
-      box.append(el('div',{className:'bigcard'},cardView(c,!got[c.id])),k,...(got[c.id]?[el('p',{textContent:c.text}),pinButton(c)]:[]),el('button',{textContent:'Удалить карту',onclick:()=>end('delete')}));
+      box.append(el('div',{className:'bigcard'},cardView(c,!got[c.id])),k,...(got[c.id]?[el('p',{textContent:c.text}),pinButton(c)]:[]),...(!got[c.id]&&c.r<5&&inPlay().some(x=>x.id===c.id)?[el('button',{textContent:'Получить за '+SHARD_COST[c.r]+' обрывков (есть '+shards()+')',onclick:()=>end('buy')})]:[]),
+        ...(!got[c.id]&&c.doc?.special?[el('small',{className:'meta',textContent:'Особая карта: из паков не падает.'})]:[]),el('button',{textContent:'Удалить карту',onclick:()=>end('delete')}));
     });
     if(what==='delete')removeCard(c);
+    if(what==='buy')buyCard(c);
   };
   const reward=g=>{
     const k=normal(g.list).length,done=(profile.sets||[]).includes(g.key);
@@ -1935,11 +2016,13 @@ function editor(draft,bmp){
   const myth=el('small',{className:'meta',textContent:'Мифическая не падает из паков: её дают за сбор остальных карт набора, если их от '+MYTH_MIN+'.'});
   const number=el('input',{type:'number',min:1,max:999,value:draft.n,inputMode:'numeric'});number.ariaLabel='Номер карты';
   number.oninput=()=>{const v=Math.round(+number.value);if(v>=1&&v<=999){draft.n=v;num.textContent='★ '+no3(v)}};
+  const special=el('input',{type:'checkbox',checked:draft.special});special.onchange=()=>draft.special=special.checked;
+  const only=el('label',{className:'onlyrow'},special,el('span',{textContent:'Особая: только за обрывки, из паков не падает'}));
   const rar=el('div',{className:'rarpick'}),skins=el('div',{className:'rarpick four'});
   const chip=(t,col,on,pick)=>{const b=el('button',{type:'button',textContent:t,className:on?'on':'',onclick:()=>{pick();paint()}});b.style.setProperty('--rc',col);return b};
   const paint=()=>{
     const f=FRAMESETS[skinOf({doc:{fs:draft.fs}})][draft.r];
-    card.style.setProperty('--rc',RAR[draft.r][1]);num.textContent='★ '+no3(draft.n);myth.hidden=draft.r!==5;frame.src=f.u;fit(c,f);num.style.top=f.t+'%';num.style.color=f.n;
+    card.style.setProperty('--rc',RAR[draft.r][1]);num.textContent='★ '+no3(draft.n);myth.hidden=draft.r!==5;only.hidden=draft.r===5;frame.src=f.u;fit(c,f);num.style.top=f.t+'%';num.style.color=f.n;
     rar.replaceChildren(...RAR.map(([t,col],i)=>chip(t,col,i===draft.r,()=>draft.r=i)));
     skins.replaceChildren(chip('Как у всех','var(--ink)',draft.fs==null,()=>draft.fs=null),...SKINS.map((t,i)=>chip(t,'var(--ink)',draft.fs===i,()=>draft.fs=i)));
   };
@@ -1957,7 +2040,7 @@ function editor(draft,bmp){
     draw();paint();
     box.append(el('div',{className:'bigcard edit'},card),el('div',{className:'meta',textContent:'Двигай картинку пальцем, масштаб ползунком.'}),range,
       el('div',{className:'duo'},el('button',{textContent:'Сменить картинку',onclick:()=>end('image')}),...(draft.doc?[el('button',{textContent:'Удалить карту',onclick:()=>end('delete')})]:[])),
-      title,el('label',{className:'numrow'},el('span',{textContent:'Номер'}),number),text,rar,myth,el('small',{className:'meta',textContent:'Рамка'}),skins,
+      title,el('label',{className:'numrow'},el('span',{textContent:'Номер'}),number),text,rar,only,myth,el('small',{className:'meta',textContent:'Рамка'}),skins,
       el('button',{className:'pill save',textContent:'Сохранить',onclick:()=>{draft.out=c;end('save')}}));
   });
   $('modal').onclick=null; /* a stray tap beside the sheet must not lose the work */
@@ -1968,7 +2051,7 @@ async function editCard(x,doc){
   if(editing)return;editing=true;
   let bmp=null;
   try{
-    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:doc?.r??0,fs:doc?.fs??null,n:doc?.n||1+Math.max(0,...inSet(x.uid).map(c=>c.n||0)),fresh:true,moved:!doc};
+    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:doc?.r??0,special:!!doc?.special,fs:doc?.fs??null,n:doc?.n||1+Math.max(0,...inSet(x.uid).map(c=>c.n||0)),fresh:true,moved:!doc};
     const first=doc?await fetchBlob(doc.a):await chooseImage();if(!first)return;
     bmp=await createImageBitmap(first);
     for(;;){
@@ -1989,7 +2072,7 @@ async function editCard(x,doc){
       /* a number that is taken changes hands */
       const other=inSet(x.uid).find(c=>c!==doc&&c.n===draft.n);
       if(other){const n=doc?doc.n:1+Math.max(...inSet(x.uid).map(c=>c.n));await aref(other.id).update({n});other.n=n}
-      const card={kind:'mycard',uid:doc?.uid||uid(),set:x.uid,name:draft.name.trim(),text:draft.text.trim(),r:draft.r,n:draft.n,...(draft.fs==null?{}:{fs:draft.fs}),a:pic,created:doc?.created||Date.now()};
+      const card={kind:'mycard',uid:doc?.uid||uid(),set:x.uid,name:draft.name.trim(),text:draft.text.trim(),r:draft.r,n:draft.n,...(draft.fs==null?{}:{fs:draft.fs}),...(draft.special&&draft.r<5?{special:true}:{}),a:pic,created:doc?.created||Date.now()};
       const r=doc?aref(doc.id):aref();await r.set(card);
       if(doc&&doc.a!==pic)assets.delete(doc.a).catch(()=>{});
       myCards=myCards.filter(c=>c.uid!==card.uid).concat({...card,id:r.id}).sort((a,b)=>a.n-b.n);drawMail();toast('Карта сохранена');settle();return;
@@ -2004,24 +2087,30 @@ function drawMail(){
 }
 
 /* ---- the bar between cabinet, shop, album and mail ---- */
-const HUB=[['home','Главная','<path d="M4 11l8-7 8 7M6 10v10h12V10"/>'],['cab','Кабинет','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],['shop','Магазин','<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>'],
+const HUB=[['home','Главная','<path d="M4 11l8-7 8 7M6 10v10h12V10"/>'],['shop','Магазин','<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>'],
   ['album','Альбом','<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 4v12"/>'],['mail','Почта','<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>']];
-const hubNow=()=>!$('wear').hidden?'':!$('shop').hidden?'shop':!$('mail').hidden?'mail':!$('cardbook').hidden||!$('work').hidden?'album':!$('cabinet').hidden?'cab':'';
+/* null: something takes the whole screen and the bar steps aside */
+const hubNow=()=>!$('viewer').hidden||!$('show').hidden?null:!$('wear').hidden?'cab':!$('shop').hidden?'shop':!$('mail').hidden?'mail':!$('cardbook').hidden||!$('work').hidden?'album':!$('cabinet').hidden?'cab':'home';
 function goHub(k){
-  const at={cab:'cabinet',shop:'shop',album:'cardbook',mail:'mail'}[k];
-  if(k!=='home'&&k===hubNow()&&$('work').hidden)return $(at).scrollTo({top:0,behavior:'smooth'});
-  if(openSet)dropSet();
+  if(!aref)return;
+  const now=hubNow(),deep=!$('work').hidden||!$('wear').hidden;
+  if(k==='home'&&now==='home'){if(cur||openSer||openAut)leaveFor();else $('scroll').scrollTo({top:0,behavior:'smooth'});return}
+  if(k===now&&!deep)return $({cab:'cabinet',shop:'shop',album:'cardbook',mail:'mail'}[k]).scrollTo({top:0,behavior:'smooth'});
+  if(picking)stopPick();
+  if(openSet)dropSet();if(wearOpen)closeWear();
   workPage.close();albumPage.close();mailPage.close();if(shopOpen)closeShop();if(cabOpen)closeCab();
-  ({home:()=>{},cab:openCabinet,shop:openShop,album:albumPage.show,mail:mailPage.show})[k]();
+  ({home:leaveFor,cab:openCabinet,shop:openShop,album:albumPage.show,mail:mailPage.show})[k]();
 }
 setTimeout(()=>{
-  const hub=$('hub');
-  hub.append(...HUB.map(([k,t,d])=>{const b=el('button',{type:'button',onclick:()=>goHub(k)});b.dataset.k=k;b.innerHTML='<svg class="ic" viewBox="0 0 24 24">'+d+'</svg><span>'+t+'</span>';return b}));
-  const sync=()=>{const now=hubNow();hub.hidden=!now;for(const b of hub.children){b.className=b.dataset.k===now?'on':'';b.ariaCurrent=b.dataset.k===now?'page':null}
-    hub.querySelector('[data-k=mail]').dataset.n=$('mailbtn').dataset.n||''};
+  const hub=$('hub'),me=$('me');
+  const [home,...rest]=HUB.map(([k,t,d])=>{const b=el('button',{type:'button',onclick:()=>goHub(k)});b.dataset.k=k;b.innerHTML='<svg class="ic" viewBox="0 0 24 24">'+d+'</svg><span>'+t+'</span>';return b});
+  hub.prepend(home);hub.append(...rest);me.onclick=()=>goHub('cab');
+  const sync=()=>{const now=hubNow();hub.hidden=now===null;document.body.classList.toggle('over',now!=='home');
+    for(const b of hub.children){b.classList.toggle('on',b.dataset.k===now);b.ariaCurrent=b.dataset.k===now?'page':null}
+    hub.querySelector('[data-k=mail]').dataset.n=$('mailbtn').dataset.n||'';hub.querySelector('[data-k=shop]').classList.toggle('gift',$('shopbtn').classList.contains('gift'))};
   const watch=new MutationObserver(sync);
-  for(const id of['cabinet','shop','cardbook','mail','work','wear'])watch.observe($(id),{attributes:true,attributeFilter:['hidden']});
-  watch.observe($('mailbtn'),{attributes:true,attributeFilter:['data-n']});sync();
+  for(const id of['cabinet','shop','cardbook','mail','work','wear','viewer','show'])watch.observe($(id),{attributes:true,attributeFilter:['hidden']});
+  watch.observe($('mailbtn'),{attributes:true,attributeFilter:['data-n']});watch.observe($('shopbtn'),{attributes:true,attributeFilter:['class']});sync();
 });
 
 /* ---- achievements and the frames they open ---- */
@@ -2224,14 +2313,15 @@ function settingsCard(){
     ['Защита',[['pin',settings.pin?'Изменить или убрать PIN':'Поставить PIN']]],
     ...(window.MC?.diag?[['Помощь',[['diag','Диагностика']]]]:[]),
     ...((profile.gone||[]).length?[['Карты',[['uncard','Вернуть удалённые стандартные: '+profile.gone.length]]]]:[]),
-    ['Тестирование',[['testpay','Начислить 5000 перьев'],['testreset','Сбросить покупки, карты и тестовые перья']]]];
+    ['Тестирование',[['testpay','Начислить 5000 перьев'],['testshard','Начислить 1000 обрывков'],['testreset','Сбросить покупки, карты и тестовые перья']]]];
   return el('div',{},...groups.map(([name,rows])=>el('section',{className:'card'},el('h3',{textContent:name}),...rows.map(([v,t])=>btn(t,MENU[v]||'gear',async()=>{
     if(v==='diag')return diagSheet();
     if(v==='uncard'){await saveProfile({gone:[]});drawMail();renderCabinet();return toast('Карты вернулись')}
     if(v==='testpay'){await saveProfile({test:(profile.test||0)+5000});return toast('Начислено 5000 перьев')}
+    if(v==='testshard'){await saveProfile({shards:shards()+1000});return toast('Начислено 1000 обрывков')}
     if(v==='testreset'){
       if(!await sure('Сбросить?','Покупки, карты и тестовые перья исчезнут. Письма за уже полученные достижения придут заново.','Сбросить'))return;
-      await saveProfile({own:[],bg:'',title:'',badge:'',test:0,spent:0,dust:0,cards:{},sets:[],mail:[],cardAch:[],packLvl:0,pins:[],frame:GOODS[profile.frame]?'none':profile.frame||'none'});return toast('Покупки сброшены');
+      await saveProfile({own:[],bg:'',title:'',badge:'',test:0,spent:0,dust:0,shards:0,cards:{},sets:[],mail:[],cardAch:[],packLvl:0,pins:[],frame:GOODS[profile.frame]?'none':profile.frame||'none'});return toast('Покупки сброшены');
     }
     if(v==='backup')closeCab();
     await runMenu(v);if(cabOpen)renderCabinet();
@@ -2349,7 +2439,6 @@ async function cropAvatar(blob){
   bmp.close();
   if(data)await saveProfile({avatar:data});
 }
-$('me').onclick=openCabinet;
 setTimeout(()=>{for(const id of ['hrand','crand']){$(id).replaceChildren(icon('dice'));$(id).onclick=randomPick}});
 $('cabback').onclick=()=>closeCab();
 $('avpick').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await cropAvatar(f)}catch{toast('Эту картинку не получилось открыть')}};
