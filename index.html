@@ -35,6 +35,18 @@ input[type=text],input[type=search]{background:var(--card);border:1px solid var(
 .level{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:260px;margin:4px auto 8px;background:none}
 .level b{font-weight:600}.level .goal{display:block;width:100%}.level small{color:var(--mute);font-size:12px}
 .xplist{margin:10px 0}.xplist div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.copyin{position:relative}#box .copyin input{width:100%;padding-right:48px}
+.copy{flex:none;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0;color:var(--mute)}.copy:disabled{opacity:.3}
+.copyin .copy{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+.copyrow{display:flex;align-items:center;gap:8px;margin-top:6px}.copyrow .meta{flex:1;min-width:0;overflow-wrap:anywhere}
+.bar .pickbtn{margin-left:auto}
+#cshelf .tile{-webkit-touch-callout:none;user-select:none;position:relative}
+body.picking #add{display:none}body.picking main{padding-bottom:160px}
+body.picking #cshelf .tile::after{content:'';position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:#0008}
+body.picking #cshelf .tile.sel::after{content:'✓';background:var(--acc);color:#fff;font:700 14px/22px system-ui;text-align:center}
+#cshelf .tile.sel .cover{outline:2px solid var(--acc);outline-offset:1px}
+#selbar{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));max-width:520px;margin:auto;display:flex;align-items:center;gap:6px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+#selbar[hidden]{display:none}#selbar button{min-height:44px;padding:0 10px;font-size:13px}#selbar .pill{margin-left:auto}#selbar .pill:disabled{opacity:.4}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b090a">
 </head>
@@ -289,7 +301,7 @@ const ICONS={
 back:'M19 12H5M11 6l-6 6 6 6',plus:'M12 5v14M5 12h14',more:'M12 5h.01M12 12h.01M12 19h.01',close:'M6 6l12 12M18 6L6 18',
 search:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',tags:'M3 12V4h8l10 10-8 8zM7.5 8.5h.01',
 fav:'M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.2a4.2 4.2 0 017.5 2.600C19.500 15.400 12 20 12 20z',moonf:'M14 3a9 9 0 107.500 12.500A7.500 7.500 0 0114 3z',
-sort:'M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4',gear:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
+copy:'M9 9h10v11H9zM5 15V4h10',sort:'M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4',gear:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4',
 slides:'M8 5l11 7-11 7z',pause:'M8 5v14M16 5v14',dice:'M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM8.5 8.5h.01M15.500 15.500h.01M12 12h.01',
 select:'M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1zM8 12l3 3 5-6',all:'M3 12l4 4 8-9M11 15l1 1 9-9',
 trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6',move:'M3 6h6l2 2h10v11H3zM9 14h7M13 11l3 3-3 3',
@@ -464,6 +476,7 @@ async function showSeries(name){
 function byNameLate(a,b){return a.name.localeCompare(b.name,'ru',{numeric:true})}
 function switchTab(k){
   if(k===cat)return;
+  if(picking)stopPick();
   if(cat&&!k){closeCat();return}
   const was=cat;cat=k;cstat='';ctags.clear();cfav=false;$('cfind').value='';$('scroll').scrollTop=0;
   if(!was)closeCat=layer(()=>{cat='';ctags.clear();homeHeader();renderHome()});
@@ -479,18 +492,67 @@ function catalogList(){
   const q=norm($('cfind').value),sel=[...ctags];
   return titles.filter(t=>t.cat===cat&&(!cstat||t.status===cstat)&&(!cfav||t.fav)&&sel.every(x=>(t.tags||[]).includes(x))&&(!q||t.name.toLowerCase().includes(q)||(t.tags||[]).some(x=>x.includes(q))||(t.series||'').toLowerCase().includes(q))).sort((a,b)=>CORDER[csort](a,b)||byNameLate(a,b));
 }
+/* ---- copy, and moving titles between the two anime sections ---- */
+async function copyText(v){
+  try{await navigator.clipboard.writeText(v)}catch{
+    const a=el('textarea',{value:v,readOnly:true});document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();
+    if(!ok){toast('Не получилось скопировать');return}
+  }
+  toast('Скопировано');
+}
+const copyBtn=(get,label)=>{const b=el('button',{type:'button',className:'copy',ariaLabel:'Копировать: '+label,title:'Копировать',onclick:()=>copyText(get())});b.append(icon('copy'));return b};
+function copyField(input,label){
+  const b=copyBtn(()=>input.value.trim(),label),wrap=el('div',{className:'copyin'}),paint=()=>b.disabled=!input.value.trim();
+  input.replaceWith(wrap);wrap.append(input,b);input.addEventListener('input',paint);paint();return paint;
+}
+const otherAnime=k=>k==='anime'?'anime2':'anime';
+let picking=false,held=false,stopPick=()=>{};const marked=new Set();
+function startPick(){
+  if(picking||!isAnime(cat))return;
+  picking=true;marked.clear();stopPick=layer(()=>{picking=false;marked.clear();paintPick()});paintPick();
+}
+function toggle(ids){const on=ids.every(i=>marked.has(i));for(const i of ids)on?marked.delete(i):marked.add(i);paintPick()}
+function paintPick(){
+  document.body.classList.toggle('picking',picking);
+  const tiles=[...$('cshelf').children];
+  for(const t of tiles){const on=picking&&t.dataset.ids.split(' ').every(i=>marked.has(i));t.classList.toggle('sel',on);t.ariaPressed=picking?String(on):null}
+  let bar=$('selbar');if(!bar){bar=el('div',{id:'selbar'});document.body.append(bar)}
+  bar.hidden=!picking;if(!picking)return;
+  const all=tiles.flatMap(t=>t.dataset.ids.split(' ')),every=all.length&&all.every(i=>marked.has(i));
+  const move=el('button',{className:'pill',textContent:'В «'+CATS[otherAnime(cat)]+'» ('+marked.size+')',disabled:!marked.size,onclick:()=>moveTitles([...marked],otherAnime(cat))});
+  bar.replaceChildren(el('button',{textContent:'Отмена',onclick:()=>stopPick()}),el('button',{textContent:every?'Снять всё':'Выбрать всё',onclick:()=>{for(const i of all)every?marked.delete(i):marked.add(i);paintPick()}}),move);
+}
+async function moveTitles(ids,to){
+  stopPick();let n=0;
+  try{for(const id of ids){await aref(id).update({cat:to});titles=titles.map(x=>x.id===id?{...x,cat:to}:x);n++}toast('Перенесено в «'+CATS[to]+'»: '+n)}
+  catch(e){fail(e)}
+  renderHome();
+}
+function pickable(node,ids){
+  node.dataset.ids=ids.join(' ');
+  if(!isAnime(cat))return node;
+  const open=node.onclick;let timer=0,x=0,y=0;
+  const off=()=>clearTimeout(timer);
+  node.onpointerdown=e=>{held=false;x=e.clientX;y=e.clientY;off();if(!picking)timer=setTimeout(()=>{held=true;startPick();toggle(ids)},500)};
+  node.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)off()};
+  node.onpointerup=node.onpointercancel=node.onpointerleave=off;
+  node.oncontextmenu=e=>e.preventDefault();
+  node.onclick=e=>{if(held){held=false;return}if(picking)toggle(ids);else open.call(node,e)};
+  return node;
+}
 function renderCatalog(){
   csort=ls(csortKey())||ls('cn.csort')||'fresh';
   const tags=catTags();for(const t of ctags)if(!tags.includes(t))ctags.delete(t);
   const q=norm($('cfind').value),sel=[...ctags];
   $('ctagbtn').hidden=!tags.length;
   $('cfavbtn').classList.toggle('on',cfav);$('cfavbtn').ariaPressed=cfav;
-  $('cbar').replaceChildren(btn(CSORT[csort],'sort',async()=>{const k=await choose('Сортировка',Object.entries(CSORT));if(k){ls('cn.csort',ls('cn.csort')||'fresh');ls(csortKey(),k);renderCatalog()}},{className:'ghost'}));
+  $('cbar').replaceChildren(btn(CSORT[csort],'sort',async()=>{const k=await choose('Сортировка',Object.entries(CSORT));if(k){ls('cn.csort',ls('cn.csort')||'fresh');ls(csortKey(),k);renderCatalog()}},{className:'ghost'}),...(isAnime(cat)&&titles.some(t=>t.cat===cat)?[el('button',{className:'ghost pickbtn',textContent:'Выбрать',onclick:()=>picking?stopPick():startPick()})]:[]));
   $('ctags').replaceChildren(...sel.map(t=>chip('#'+t+'  ✕',true,()=>{ctags.delete(t);renderCatalog()})));
   const all=titles.filter(t=>t.cat===cat),list=catalogList();
   $('cstat').hidden=!all.length;
   $('cstat').replaceChildren(...[['','Все'],...Object.entries(STATUS)].map(([k,t])=>chip(t,cstat===k,()=>{cstat=k;renderCatalog()})));
-  $('cshelf').replaceChildren(...shelfTiles(list).map(tile));
+  $('cshelf').replaceChildren(...shelfTiles(list).map(x=>pickable(tile(x),(x.one?[x.one]:x.parts).map(t=>t.id))));
+  paintPick();
   $('note').hidden=list.length>0;
   $('note').textContent=all.length?'Ничего не найдено.':'В этом каталоге пока пусто. Нажми «+ Тайтл».';
 }
@@ -501,7 +563,7 @@ async function showTitle(id,inSeries){
     if(t.cover)box.append(el('img',{className:'poster',src:src(t.cover),alt:''}));
     box.append(el('div',{className:'meta',textContent:(t.date?'Вышло: '+day(t.date):'Дата не указана')+((t.tags||[]).length?' · '+t.tags.map(x=>'#'+x).join(' '):'')}));
     const url=webUrl(t.url||'');
-    if(url){box.append(el('a',{className:'go',textContent:'Открыть сайт ↗',href:url,target:'_blank',rel:'noopener noreferrer'}),el('div',{className:'meta',textContent:url,style:'overflow-wrap:anywhere;margin-top:6px'}))}
+    if(url){box.append(el('a',{className:'go',textContent:'Открыть сайт ↗',href:url,target:'_blank',rel:'noopener noreferrer'}),isAnime(t.cat)?el('div',{className:'copyrow'},el('div',{className:'meta',textContent:url}),copyBtn(()=>url,'ссылку')):el('div',{className:'meta',textContent:url,style:'overflow-wrap:anywhere;margin-top:6px'}))}
     if(t.series&&!inSeries&&isAnime(t.cat))box.append(btn('Серия: '+t.series+' · '+partsWord(partsOf(t.series,t.cat).length),'series',()=>end('series'),{className:'row'}));
     const st=el('div',{className:'chips status'});let status=t.status||'';
     const paintSt=()=>st.replaceChildren(...Object.entries(STATUS).map(([k,name])=>chip(name,status===k,async()=>{const was=status;status=status===k?'':k;paintSt();try{await aref(id).update({status});t.status=status;renderHome()}catch(e){status=was;paintSt();fail(e)}})));
@@ -511,10 +573,15 @@ async function showTitle(id,inSeries){
     const f=btn('','fav',async()=>{try{await aref(id).update({fav:!fav});fav=!fav;paint()}catch(e){fail(e)}},{className:'row'});
     const paint=()=>{setBtn(f,fav?'В избранном':'В избранное','fav');f.classList.toggle('lit',fav)};paint();
     const bb=btn('Размытие: '+BLURS[t.blur||''],'blur',()=>end('blur'),{className:'row'});
-    box.append(f,bb,btn('Изменить','edit',()=>end('edit'),{className:'row'}),btn('Удалить','trash',()=>end('del'),{className:'row danger'}));
+    box.append(f,bb,btn('Изменить','edit',()=>end('edit'),{className:'row'}),...(isAnime(t.cat)?[btn('Перенести в «'+CATS[otherAnime(t.cat)]+'»','move',()=>end('move'),{className:'row'})]:[]),btn('Удалить','trash',()=>end('del'),{className:'row danger'}));
   });
   try{
     if(what==='series')await showSeries(t.series);
+    if(what==='move'){
+      const parts=t.series?partsOf(t.series,t.cat):[];let ids=[id];
+      if(parts.length>1){const k=await choose('Что перенести?',[['one','Только эту часть'],['all','Всю серию ('+partsWord(parts.length)+')']]);if(!k)return;if(k==='all')ids=parts.map(p=>p.id)}
+      await moveTitles(ids,otherAnime(t.cat));
+    }
     if(what==='edit')await editTitle(t);
     if(what==='blur'){const v=await chooseBlur(id,t.blur);if(v!==undefined&&v!==null){titles=titles.map(x=>x.id===id?{...x,blur:v}:x);renderHome()}}
     if(what==='del'&&await sure('Удалить?','«'+t.name+'» исчезнет из каталога.','Удалить')){
@@ -542,9 +609,10 @@ async function editTitle(old,inSeries){
     if(isAnime(kind))eps=field('Количество серий',el('input',{type:'number',inputMode:'numeric',min:1,max:9999,placeholder:'например, 12',value:old?.eps||''}));
     const url=field('Ссылка на сайт',el('input',{type:'url',value:old?.url||'',placeholder:'https://…',maxLength:1000}));
     const year=field('Год выхода',el('input',{type:'number',inputMode:'numeric',min:1900,max:2100,placeholder:'например, 2021',value:(old?.date||'').slice(0,4)}));
-    const date=field('Точная дата, если знаешь',el('input',{type:'date',value:old?.date?.length===10?old.date:''}));
+    const date=isAnime(kind)?{value:''}:field('Точная дата, если знаешь',el('input',{type:'date',value:old?.date?.length===10?old.date:''}));
     date.oninput=()=>{if(date.value)year.value=date.value.slice(0,4)};
     year.oninput=()=>{if(date.value&&!date.value.startsWith(year.value))date.value=''};
+    if(isAnime(kind)){copyField(name,'название');const redo=copyField(series,'серию');series.parentNode.parentNode.querySelector('.picks')?.addEventListener('click',redo);copyField(url,'ссылку')}
     const p=tagPicker(catTags(),old?.tags||(inSeries?partsOf(inSeries)[0]?.tags:null)||[]);
     box.append(el('label',{textContent:'Теги'}),...p.nodes,el('button',{className:'pill',textContent:'Сохранить',onclick:()=>{
       const n=name.value.trim(),u=webUrl(url.value);
@@ -552,7 +620,7 @@ async function editTitle(old,inSeries){
       const y=year.value.trim();if((y&&!yearOk(y))||year.validity.badInput){toast('Год: четыре цифры, 1900–2100');return}
       if(u===null){toast('Это не похоже на ссылку');return}
       const c=eps?Number(eps.value||0):0;if(eps&&(eps.validity.badInput||!Number.isInteger(c)||c<0||c>9999)){toast('Серии: целое число до 9999');return}
-      end({file:file.files[0],name:n,url:u,...(series?{series:series.value.trim()}:{}),...(eps?{eps:c,seen:Math.min(old?.seen||0,c)}:{}),date:date.value||y,tags:p.value()});
+      end({file:file.files[0],name:n,url:u,...(series?{series:series.value.trim()}:{}),...(eps?{eps:c,seen:Math.min(old?.seen||0,c)}:{}),date:date.value||(isAnime(kind)&&y&&old?.date?.startsWith(y)?old.date:y),tags:p.value()});
     }}));
   });
   if(!data)return;
@@ -1430,7 +1498,7 @@ function drawMe(){$('me').replaceChildren(face(30),el('span',{textContent:'Ка�
 const saveProfile=async change=>{const next={...profile,...change,kind:'profile'};delete next.id;try{await aref('profile').set(next);profile={...next,id:'profile'};drawMe();if(cabOpen)renderCabinet()}catch(e){fail(e)}};
 
 function openCabinet(){
-  if(cabOpen||!aref)return;saveStats();cabOpen=true;cabTab='main';$('cabinet').hidden=false;$('nav').classList.add('cab');$('cabinet').scrollTop=0;
+  if(cabOpen||!aref)return;if(picking)stopPick();saveStats();cabOpen=true;cabTab='main';$('cabinet').hidden=false;$('nav').classList.add('cab');$('cabinet').scrollTop=0;
   closeCab=layer(()=>{cabOpen=false;$('nav').classList.remove('cab');$('cabinet').hidden=true;$('cabbody').replaceChildren()});
   renderCabinet();
   space=null;if(assets)assets.list().then(r=>{space=r.usage;if(cabOpen)renderCabinet()},()=>{space=false;if(cabOpen)renderCabinet()});
