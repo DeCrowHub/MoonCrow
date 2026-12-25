@@ -32,6 +32,9 @@ input[type=text],input[type=search]{background:var(--card);border:1px solid var(
 .eps button{min-width:46px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:20px}
 .eps button:disabled{opacity:.4}.eps b{flex:1;text-align:center;font-weight:500}.eps .all{font-size:14px;padding:0 14px}
 #nav #tabs{flex:4}#nav #tabs button{padding-left:2px;padding-right:2px;white-space:nowrap;font-size:13px}
+.level{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:260px;margin:4px auto 8px;background:none}
+.level b{font-weight:600}.level .goal{display:block;width:100%}.level small{color:var(--mute);font-size:12px}
+.xplist{margin:10px 0}.xplist div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b090a">
 </head>
@@ -1314,6 +1317,7 @@ const condition=id=>{const l=LINES.find(l=>id.startsWith(l.key));return l.need(+
 const opened=(frame,got=earned())=>!REWARD[frame]||got.has(REWARD[frame]);
 let saving=false;
 async function checkAwards(){
+  checkLevel();
   const got=earned(),fresh=[...got].filter(id=>!(profile.got||[]).includes(id));
   if(!fresh.length||saving)return;
   saving=true;
@@ -1324,6 +1328,41 @@ async function checkAwards(){
     const frames=Object.keys(REWARD).filter(k=>fresh.includes(REWARD[k]));
     setTimeout(()=>toast((fresh.length===1?'🏆 Достижение: '+condition(fresh[0]):'🏆 Открыто достижений: '+fresh.length)+(frames.length===1?' · новая рамка «'+FRAMES[frames[0]]+'»':frames.length?' · новых рамок: '+frames.length:'')),900);
   }catch(e){console.warn(e)}finally{saving=false}
+}
+/* ---- experience and levels ---- */
+const TIERS=[['Дерево',1],['Железо',5],['Бронза',15],['Серебро',25],['Золото',50],['Платина',200],['Алмаз',500]];
+/* the tier of a step is its place in the line; the one final achievement is the top tier */
+const tierOf=(l,i)=>TIERS[l.key==='all'?6:i];
+const tierText=(l,i)=>l.key==='hentai'?tierOf(l,i)[0]:tierOf(l,i)[0]+', +'+tierOf(l,i)[1]+' опыта';
+function experience(){
+  const anime=titles.filter(t=>isAnime(t.cat)),manga=albums.filter(a=>a.kind==='manga'),got=earned();
+  const awards=LINES.reduce((sum,l)=>l.key==='hentai'?sum:sum+l.steps.reduce((n,st,i)=>{
+    if(!got.has(l.key+st))return n;
+    if(l.key==='ten'&&[...manga,...anime].filter(x=>x.rating===10).length<st)return n;
+    return n+tierOf(l,i)[1];
+  },0),0);
+  const parts=[['Страницы манги',stats.total||0],['Серии',5*anime.reduce((n,t)=>n+Math.min(t.seen||0,t.eps||0),0)],
+    ['Завершённые тайтлы',40*anime.filter(t=>t.status==='done').length],['Оценки',5*[...manga,...anime].filter(x=>x.rating>0).length],['Достижения',awards]];
+  return{parts,total:parts.reduce((n,p)=>n+p[1],0)};
+}
+/* level 2 takes 100, every next one 25 more than the one before */
+function levelOf(xp){let level=1,need=100;while(xp>=need){xp-=need;level++;need+=25}return{level,have:xp,need}}
+function levelLine(){
+  const x=experience(),l=levelOf(x.total);
+  const bar=el('span',{className:'goal'},el('i'));bar.firstChild.style.width=l.have/l.need*100+'%';
+  return el('button',{className:'level',onclick:()=>dialog('Уровень '+l.level,box=>box.append(
+    el('div',{className:'meta',textContent:'Всего опыта: '+x.total+' · до следующего уровня: '+(l.need-l.have)}),
+    el('div',{className:'xplist'},...x.parts.map(([t,n])=>el('div',{},el('span',{textContent:t}),el('b',{textContent:n})))),
+    el('div',{className:'meta',textContent:'Страница — 1 · серия — 5 · завершённый тайтл — 40 · оценка — 5. Достижения: '+TIERS.map(([t,n])=>t.toLowerCase()+' '+n).join(', ')+'.'})))},
+    el('b',{textContent:'Уровень '+l.level}),bar,el('small',{textContent:l.have+' / '+l.need+' опыта'}));
+}
+let levelSeen=0,levelTimer=0;
+function checkLevel(){
+  clearTimeout(levelTimer);levelTimer=setTimeout(()=>{
+    const now=levelOf(experience().total).level,was=levelSeen||+ls('cn.level')||0;
+    levelSeen=now;ls('cn.level',String(now));
+    if(was&&now>was)toast('⬆ Новый уровень: '+now);
+  },2500);
 }
 /* medals: bronze, silver, gold and, for the top level, diamond */
 const TIER=[0,0,1,1,2,2,3],METAL=['var(--br)','var(--si)','var(--go)','var(--di)'];
@@ -1354,7 +1393,7 @@ function medalSvg(tier,label,on){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${a}</svg>`;
 }
 function medal(l,s,tier,label,got){
-  const on=got.has(l.key+s),b=el('button',{className:'medal'+(on?' on':''),title:l.need(s),onclick:()=>toast((on?'✓ ':'🔒 ')+l.need(s))});
+  const on=got.has(l.key+s),info=l.need(s)+' · '+tierText(l,l.steps.indexOf(s)),b=el('button',{className:'medal'+(on?' on':''),title:l.need(s),onclick:()=>toast((on?'✓ ':'🔒 ')+info)});
   b.innerHTML=medalSvg(tier,label,on);b.ariaLabel=l.need(s)+(on?', получено':', не получено');return b;
 }
 function awardsCard(){
@@ -1476,7 +1515,7 @@ function renderCabinet(){
     el('section',{className:'me card'},
       el('button',{className:'bigface',title:'Сменить аватар',onclick:pickAvatar},face(132)),
       el('button',{className:'nick'+(profile.nick?'':' meta'),textContent:profile.nick||'Добавить ник',onclick:async()=>{const n=await ask('Ник',profile.nick||'','Сохранить');if(n!==null)saveProfile({nick:n.slice(0,30)})}}),
-      rankLine(),el('div',{className:'chips'},el('button',{textContent:'Аватар',onclick:pickAvatar}),el('button',{textContent:'Рамка',onclick:pickFrame}))),
+      rankLine(),levelLine(),el('div',{className:'chips'},el('button',{textContent:'Аватар',onclick:pickAvatar}),el('button',{textContent:'Рамка',onclick:pickFrame}))),
     el('div',{className:'tabs'},...[['main','Обзор'],['awards','Достижения'],['settings','Настройки']].map(([k,t])=>chip(t,cabTab===k,()=>{cabTab=k;renderCabinet()}))),
     ...(cabTab==='main'?[statsCard(),countCard(),tagCard()]:cabTab==='awards'?[awardsCard()]:[settingsCard(),memoryCard()]));
   $('cabinet').scrollTop=top;
