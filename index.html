@@ -94,6 +94,22 @@ header:has(#up:not([hidden])) .hbtn{display:none}#shopbtn{height:34px;padding:0 
 .spacks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.spack{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-width:0}.spack .scover{width:84px}.spack b{overflow-wrap:anywhere}.spack small{color:var(--mute)}.spack .sbuy{width:100%;min-height:40px;margin-top:auto;display:flex;align-items:center;justify-content:center}.spack .sbuy:disabled{opacity:.5}.spack .sbuy .money,.spack .sbuy .money b,.spack .sbuy .ft{color:var(--on);fill:var(--on)}
 .coverbig{width:180px;margin:6px auto 10px}
 .ccols{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:8px 0}#box .ccols button{aspect-ratio:1;min-height:0;padding:0;border:2px solid transparent;border-radius:50%}#box .ccols button.on{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
+.prog{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;width:100%}.prog i{display:block;height:100%;background:var(--acc)}
+.progline{display:flex;flex-direction:column;gap:4px;width:100%}.progline small{color:var(--mute)}
+#hub{position:fixed;z-index:6;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}#hub[hidden]{display:none}
+#hub button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;border:0;background:none;border-radius:9px;color:var(--mute);font-size:12px}#hub button.on{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 60%,transparent)}
+#hub .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#hub button[data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--acc);color:var(--on);font:700 10px/17px system-ui}
+#shop,#mail,#cardbook,#work{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.packrow{display:flex;gap:14px;align-items:center;text-align:left}.packrow .pack{flex:none;width:84px;height:118px;margin:0}.packrow>div:last-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.packrow>div:last-child>b{font:700 21px "Cormorant Garamond",Georgia,serif}.packrow small{color:var(--mute)}.packrow .buy{width:100%}
+.packbox details{text-align:left;margin-top:10px}.packbox summary{color:var(--mute);font-size:13px;padding:6px 0;cursor:pointer}
+.albumtop{display:flex;align-items:center;gap:10px;margin-bottom:12px}.albumtop .progline{flex:1;min-width:0}.albumtop button{flex:none;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:8px 12px;font-size:13px}
+.duo{display:flex;gap:8px;margin:8px 0}.duo button{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 8px;font-size:14px;min-height:44px;text-align:center;justify-content:center}
+.cardgrid button.held .tcard{outline:3px solid var(--acc);outline-offset:2px;transform:scale(.94)}
+.card .row.danger{color:var(--acc)}
+.bigcard.edit{width:min(210px,56vw)}.numrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}.numrow span{color:var(--mute);font-size:14px}#box .numrow input{flex:1;min-width:0}
+#box label.numrow{display:flex;margin:0 0 8px}#box>.pill.save{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px var(--card),0 24px 0 8px var(--card)}
+#box>button.again:disabled{opacity:.5}#box>button.buy:not(.pill){text-align:center}
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#box .skins button{display:block;padding:4px;border:1px solid var(--line);border-radius:10px;background:none;text-align:center;min-width:0}#box .skins button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.skins small{display:block;margin-top:6px}#box .rarpick.four{grid-template-columns:repeat(4,1fr)}#box .four button{padding-left:0;padding-right:0;font-size:11px}
 .tcard.r3,.tcard.r4,.tcard.r5{box-shadow:0 0 10px color-mix(in srgb,var(--rc) 75%,transparent)}
 .tcard.locked{box-shadow:none}.tcard.locked .fr{opacity:.4}.tcard i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 34cqw Georgia,serif;font-style:normal;color:color-mix(in srgb,var(--rc) 60%,transparent)}
@@ -248,6 +264,7 @@ button.author{padding:4px 0;border:0;background:none;color:var(--acc);font-size:
   <img id="simg" alt="">
   <div class="sbar"><button id="sprev">← Назад</button><button id="splay"></button><button id="snext">Дальше →</button><button id="stime"></button></div>
 </div>
+<nav id="hub" aria-label="Разделы" hidden></nav>
 <div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="lock"><p id="lmsg">Открываю MoonCrow…</p><input id="lpin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" hidden><button id="lok" class="pill" hidden>Войти</button></div>
@@ -1599,12 +1616,14 @@ function showcaseCard(){
     el('p',{className:'meta',textContent:'Нажми «+», чтобы закрепить карту. Нажми на карту, чтобы заменить или открепить.'}));
 }
 let mySets=[],myCards=[];
-const ownCard=d=>({id:'m_'+d.uid,set:d.set,r:d.r,name:d.name,text:d.text||'',img:d.a,n:d.n,doc:d});
+const no3=n=>String(n).padStart(3,'0');
+const ownCard=d=>({id:'m_'+d.uid,set:d.set,r:d.r,name:d.name||'Карта ★ '+no3(d.n),text:d.text||'',img:d.a,n:d.n,doc:d});
 const liveCards=()=>{const g=new Set(profile.gone||[]);return CARDS.filter(c=>!g.has(c.id))};
 const allCards=()=>[...liveCards(),...myCards.map(ownCard)];
 const setList=()=>[...SETS.map((name,i)=>({key:i,name,pub:true,list:liveCards().filter(c=>c.set===i)})),
-  ...mySets.map(x=>({key:x.uid,name:x.name,own:x,pub:x.pub,list:myCards.filter(d=>d.set===x.uid).map(ownCard)}))];
+  ...mySets.map(x=>({key:x.uid,name:x.name,own:x,pub:x.pub,list:inSet(x.uid).map(ownCard)}))];
 const normal=list=>list.filter(c=>c.r<5);
+const inSet=id=>myCards.filter(c=>c.set===id).sort((a,b)=>a.n-b.n||a.created-b.created);
 const SPACK_PRICE=200,SPACK_MIN=5,SET_MIN=10,MYTH_MIN=20;
 const findCard=id=>allCards().find(c=>c.id===id);
 const inPlay=()=>[...liveCards(),...myCards.filter(d=>mySets.some(x=>x.uid===d.set&&x.pub)).map(ownCard)];
@@ -1646,11 +1665,22 @@ async function settle(){
   await saveProfile({sets,dust,mail:[...letters(),...extra]});drawMail();setNews(gain,extra);
 }
 let opening=false;
-async function reveal(found,title){
+const progress2=(n,all)=>{const b=el('span',{className:'prog'},el('i'));b.firstChild.style.width=(all?n/all*100:0)+'%';return b};
+const collected=g=>{const got=have();return g.list.filter(c=>got[c.id]).length};
+const canBuy=set=>feathers()>=(set===undefined?PACK_PRICE:SPACK_PRICE)&&normal(inPlay()).some(c=>set===undefined||c.set===set);
+/* resolves to true when another of the same pack is wanted */
+async function reveal(found,title,shop){
   if(!found.length)return;
-  await dialog(title,(box,end)=>box.append(el('div',{className:'reveal'},...found.map(({c,dup},i)=>{
-    const n=el('div',{},cardView(c),el('small',{textContent:c.name+' · '+RAR[c.r][0]+(dup?' · повтор +'+DUST[c.r]:' · новая')}));n.style.animationDelay=Math.min(i*.12,1.5)+'s';return n;
-  })),el('button',{className:'pill buy',textContent:'Отлично',onclick:()=>end()})));
+  return dialog(title,(box,end)=>{
+    const g=shop&&shop.set!==undefined&&setList().find(x=>x.key===shop.set);
+    box.append(el('div',{className:'reveal'},...found.map(({c,dup},i)=>{
+      const n=el('div',{},cardView(c),el('small',{textContent:c.name+' · '+RAR[c.r][0]+(dup?' · повтор +'+DUST[c.r]:' · новая')}));n.style.animationDelay=Math.min(i*.12,1.5)+'s';return n;
+    })));
+    if(g)box.append(el('div',{className:'progline'},el('small',{textContent:g.name+': '+collected(g)+' из '+g.list.length}),progress2(collected(g),g.list.length)));
+    if(shop)box.append(el('button',{className:'pill again',disabled:!canBuy(shop.set),textContent:'Открыть ещё · '+(shop.set===undefined?PACK_PRICE:SPACK_PRICE),onclick:()=>end(true)}),
+      el('small',{className:'meta',textContent:'Перьев: '+feathers()}));
+    box.append(el('button',{className:shop?'buy':'pill buy',textContent:shop?'Готово':'Отлично',onclick:()=>end()}));
+  });
 }
 async function claim(list){
   if(opening||!list.length)return;
@@ -1673,17 +1703,21 @@ async function claim(list){
 }
 async function buyPack(set){
   const price=set===undefined?PACK_PRICE:SPACK_PRICE;
-  if(opening||feathers()<price||!normal(inPlay()).some(c=>set===undefined||c.set===set))return;
+  if(opening||!canBuy(set))return;
   opening=true;
   try{
-    const b=batch();for(const r of packRarities())b.add(pickCard(r,set));
-    const{cards,sets,dust,found,extra,gain}=b.done(),spent=(profile.spent||0)+price;
-    await saveProfile({cards,sets,dust,spent,mail:[...letters(),...extra]});
-    if(profile.spent!==spent)return;
-    drawMail();
-    await reveal(found,'Пак открыт');
-    setNews(gain,extra);
-  }finally{opening=false}
+    let more=true;
+    while(more&&canBuy(set)){
+      const b=batch();for(const r of packRarities())b.add(pickCard(r,set));
+      const{cards,sets,dust,found,extra,gain}=b.done(),spent=(profile.spent||0)+price;
+      await saveProfile({cards,sets,dust,spent,mail:[...letters(),...extra]});
+      if(profile.spent!==spent)return;
+      drawMail();
+      const shown=reveal(found,'Пак открыт',{set});
+      setNews(gain,extra);
+      more=await shown;
+    }
+  }finally{opening=false;if(shopOpen)renderShop()}
 }
 /* one pack per set, under its cover */
 function setPacks(){
@@ -1693,15 +1727,19 @@ function setPacks(){
     el('div',{className:'spacks'},...list.map(g=>{
       const n=normal(g.list).length,lack=SPACK_PRICE-feathers();
       return el('div',{className:'spack'},coverView(g.key),el('b',{textContent:g.name}),
+        el('div',{className:'progline'},progress2(collected(g),g.list.length),el('small',{textContent:collected(g)+' из '+g.list.length})),
         n<SPACK_MIN?el('small',{textContent:'Нужно от '+SPACK_MIN+' карт, сейчас '+n}):el('button',{className:'pill sbuy',disabled:lack>0,ariaLabel:'Открыть пак «'+g.name+'»',onclick:e=>{e.currentTarget.disabled=true;buyPack(g.key)}},money(SPACK_PRICE)));
     })));
 }
 function packView(){
   const lack=PACK_PRICE-feathers();
-  return el('div',{className:'card packbox'},el('div',{className:'pack'},el('b',{textContent:'☾'}),el('span',{textContent:'3 карты'})),
-    el('button',{className:'pill buy',disabled:lack>0,textContent:lack>0?'Не хватает перьев: '+lack:'Открыть за '+PACK_PRICE,onclick:e=>{e.target.disabled=true;buyPack()}}),
-    el('div',{className:'xplist'},...ODDS.map((p,i)=>{const row=el('div',{},el('span',{textContent:RAR[i][0]}),el('b',{textContent:p+'%'}));row.firstChild.style.color=RAR[i][1];return row})),
-    el('p',{className:'meta',textContent:'В паке хотя бы одна редкая или лучше. Повторка возвращает перья: от '+DUST[0]+' до '+DUST[4]+'.'}));
+  return el('div',{className:'card packbox'},
+    el('div',{className:'packrow'},el('div',{className:'pack'},el('b',{textContent:'☾'})),
+      el('div',{},el('b',{textContent:'Общий пак'}),el('small',{textContent:'3 карты из всех наборов, одна редкая или лучше'}),
+        el('button',{className:'pill buy',disabled:lack>0,textContent:lack>0?'Не хватает: '+lack:'Открыть за '+PACK_PRICE,onclick:e=>{e.target.disabled=true;buyPack()}}))),
+    el('details',{},el('summary',{textContent:'Шансы и повторки'}),
+      el('div',{className:'xplist'},...ODDS.map((p,i)=>{const row=el('div',{},el('span',{textContent:RAR[i][0]}),el('b',{textContent:p+'%'}));row.firstChild.style.color=RAR[i][1];return row})),
+      el('p',{className:'meta',textContent:'Повторка возвращает перья: от '+DUST[0]+' до '+DUST[4]+'.'})));
 }
 /* pages of mail and album share one way of opening */
 function page(id,draw){
@@ -1739,9 +1777,10 @@ const albumPage=page('cardbook',()=>{
     if(k<SET_MIN)return 'Награда от '+SET_MIN+' карт';
     return(done?'Набор собран':'За весь набор: '+SET_PAY+' перьев')+(k>=MYTH_MIN&&g.list.some(c=>c.r===5)?' · и мифическая карта':'');
   };
-  $('cardbookbody').replaceChildren(el('p',{className:'meta',textContent:'Собрано '+n+' из '+shown.length}),el('button',{className:'pill all',textContent:'Рамки: '+SKINS[SKINS[profile.frameSet]!==undefined?+profile.frameSet:0],onclick:pickSkin}),...groups.flatMap(g=>[
+  $('cardbookbody').replaceChildren(el('div',{className:'albumtop'},el('div',{className:'progline'},el('small',{textContent:'Собрано '+n+' из '+shown.length}),progress2(n,shown.length)),
+    el('button',{textContent:'Рамки: '+SKINS[SKINS[profile.frameSet]!==undefined?+profile.frameSet:0],onclick:pickSkin})),...groups.flatMap(g=>[
     el('button',{className:'sethead',ariaLabel:'Обложка набора «'+g.name+'»',onclick:()=>coverSheet(g.key)},coverView(g.key),
-      el('span',{},el('b',{textContent:g.name}),el('small',{textContent:reward(g)})),
+      el('span',{},el('b',{textContent:g.name}),el('small',{textContent:reward(g)}),progress2(g.list.filter(c=>got[c.id]).length,g.list.length)),
       el('small',{textContent:g.list.filter(c=>got[c.id]).length+' / '+g.list.length})),
     el('div',{className:'cardgrid'},...g.list.map(c=>el('button',{ariaLabel:got[c.id]?c.name:'Неизвестная карта',onclick:()=>look(c)},cardView(c,!got[c.id]))))]));
 });
@@ -1824,9 +1863,9 @@ async function removeCard(c){
 }
 
 /* ---- the workshop: your own sets and cards ---- */
-let openSet='',dropSet=()=>{};
+let openSet='',dropSet=()=>{},moving=false,heldCard='';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-function enterSet(id){openSet=id;dropSet=layer(()=>{openSet='';workPage.draw()});workPage.draw();$('work').scrollTop=0}
+function enterSet(id){openSet=id;moving=false;heldCard='';dropSet=layer(()=>{openSet='';workPage.draw()});workPage.draw();$('work').scrollTop=0}
 async function newSet(){
   const name=await ask('Новый набор','','Создать');if(!name)return;
   const x={kind:'cardset',uid:uid(),name:name.slice(0,30),pub:false,created:Date.now()};
@@ -1843,18 +1882,35 @@ const workPage=page('work',()=>{
       :[el('p',{className:'meta',textContent:'Здесь будут твои наборы. Создай первый и добавь в него карты.'})]));
     return;
   }
-  const list=myCards.filter(c=>c.set===x.uid).map(ownCard);
+  const list=inSet(x.uid).map(ownCard);
+  const swap=async d=>{
+    if(!heldCard||heldCard===d.uid){heldCard=heldCard?'':d.uid;return workPage.draw()}
+    const a=myCards.find(c=>c.uid===heldCard);heldCard='';if(!a)return workPage.draw();
+    const an=a.n,dn=d.n;a.n=dn;d.n=an===dn?an+1:an;
+    drawMail();
+    try{await aref(a.id).update({n:a.n});await aref(d.id).update({n:d.n})}catch(e){fail(e)}
+  };
+  const renumber=async()=>{
+    const cards=inSet(x.uid);heldCard='';
+    try{for(let i=0;i<cards.length;i++)if(cards[i].n!==i+1){await aref(cards[i].id).update({n:i+1});cards[i].n=i+1}}catch(e){fail(e)}
+    drawMail();toast('Пронумеровано по порядку');
+  };
+  const row=(text,onclick,cls='')=>el('button',{className:'row '+cls,textContent:text,onclick});
   body.replaceChildren(
     el('p',{className:'meta',textContent:x.pub?'Опубликован: карты выпадают из паков и наград.':'Черновик: карты пока никому не выпадают.'}),
     el('button',{className:'pill all',textContent:x.pub?'Снять с публикации':'Опубликовать',onclick:()=>{
       if(!x.pub&&!list.some(c=>c.r<5))return toast('Сначала добавь хотя бы одну карту, не мифическую');
       changeSet(x,{pub:!x.pub}).then(settle);
     }}),
-    el('div',{className:'cardgrid'},...list.map(c=>el('button',{ariaLabel:c.name,onclick:()=>editCard(x,c.doc)},cardView(c))),
-      el('button',{className:'slot',ariaLabel:'Добавить карту',textContent:'+',onclick:()=>editCard(x)})),
-    el('button',{className:'row',textContent:'Переименовать набор',onclick:async()=>{const n=await ask('Название набора',x.name,'Сохранить');if(n)changeSet(x,{name:n.slice(0,30)})}}),
-    el('button',{className:'row',textContent:'Обложка и рамка набора',onclick:()=>coverSheet(x.uid)}),
-    el('button',{className:'row',textContent:'Удалить набор',onclick:()=>removeSet(setList().find(g=>g.key===x.uid))}));
+    ...(list.length>1?[el('div',{className:'duo'},el('button',{textContent:moving?'Готово':'Переставить карты',onclick:()=>{moving=!moving;heldCard='';workPage.draw()}}),
+      ...(moving?[el('button',{textContent:'Номера по порядку',onclick:renumber})]:[]))]:[]),
+    ...(moving?[el('p',{className:'meta',textContent:'Нажми одну карту, потом другую: они поменяются местами и номерами.'})]:[]),
+    el('div',{className:'cardgrid'},...list.map(c=>el('button',{ariaLabel:c.name,className:moving&&heldCard===c.doc.uid?'held':'',onclick:()=>moving?swap(c.doc):editCard(x,c.doc)},cardView(c))),
+      ...(moving?[]:[el('button',{className:'slot',ariaLabel:'Добавить карту',textContent:'+',onclick:()=>editCard(x)})])),
+    el('section',{className:'card'},
+      row('Переименовать набор',async()=>{const n=await ask('Название набора',x.name,'Сохранить');if(n)changeSet(x,{name:n.slice(0,30)})}),
+      row('Обложка и рамка набора',()=>coverSheet(x.uid)),
+      row('Удалить набор',()=>removeSet(setList().find(g=>g.key===x.uid)),'danger')));
 });
 setTimeout(()=>{$('workback').onclick=()=>openSet?dropSet():workPage.close()});
 
@@ -1874,13 +1930,16 @@ function editor(draft,bmp){
   if(draft.fresh){draft.z=1;draft.x=(W-bmp.width*base)/2;draft.y=(H-bmp.height*base)/2;draft.fresh=false}
   const c=el('canvas',{width:W,height:H,className:'art'}),g=c.getContext('2d');
   const draw=()=>{const k=base*draft.z;draft.x=Math.min(0,Math.max(W-bmp.width*k,draft.x));draft.y=Math.min(0,Math.max(H-bmp.height*k,draft.y));g.clearRect(0,0,W,H);g.drawImage(bmp,draft.x,draft.y,bmp.width*k,bmp.height*k)};
-  const frame=el('img',{className:'fr',alt:''}),num=el('span',{className:'num',textContent:'★ '+String(draft.n).padStart(3,'0')});
+  const frame=el('img',{className:'fr',alt:''}),num=el('span',{className:'num'});
   const card=el('span',{className:'tcard editing'},c,frame,num);
+  const myth=el('small',{className:'meta',textContent:'Мифическая не падает из паков: её дают за сбор остальных карт набора, если их от '+MYTH_MIN+'.'});
+  const number=el('input',{type:'number',min:1,max:999,value:draft.n,inputMode:'numeric'});number.ariaLabel='Номер карты';
+  number.oninput=()=>{const v=Math.round(+number.value);if(v>=1&&v<=999){draft.n=v;num.textContent='★ '+no3(v)}};
   const rar=el('div',{className:'rarpick'}),skins=el('div',{className:'rarpick four'});
   const chip=(t,col,on,pick)=>{const b=el('button',{type:'button',textContent:t,className:on?'on':'',onclick:()=>{pick();paint()}});b.style.setProperty('--rc',col);return b};
   const paint=()=>{
     const f=FRAMESETS[skinOf({doc:{fs:draft.fs}})][draft.r];
-    card.style.setProperty('--rc',RAR[draft.r][1]);frame.src=f.u;fit(c,f);num.style.top=f.t+'%';num.style.color=f.n;
+    card.style.setProperty('--rc',RAR[draft.r][1]);num.textContent='★ '+no3(draft.n);myth.hidden=draft.r!==5;frame.src=f.u;fit(c,f);num.style.top=f.t+'%';num.style.color=f.n;
     rar.replaceChildren(...RAR.map(([t,col],i)=>chip(t,col,i===draft.r,()=>draft.r=i)));
     skins.replaceChildren(chip('Как у всех','var(--ink)',draft.fs==null,()=>draft.fs=null),...SKINS.map((t,i)=>chip(t,'var(--ink)',draft.fs===i,()=>draft.fs=i)));
   };
@@ -1890,20 +1949,16 @@ function editor(draft,bmp){
   c.onpointerup=c.onpointercancel=()=>{last=null};
   const range=el('input',{type:'range',min:1,max:4,step:.01,value:draft.z});range.ariaLabel='Масштаб';
   range.oninput=()=>{const nz=+range.value,f=nz/draft.z;draft.x=W/2-(W/2-draft.x)*f;draft.y=H/2-(H/2-draft.y)*f;draft.z=nz;draft.moved=true;draw()};
-  const title=el('input',{type:'text',value:draft.name,maxLength:28,placeholder:'Название карты'});title.ariaLabel='Название карты';
+  const title=el('input',{type:'text',value:draft.name,maxLength:28,placeholder:'Название, по желанию'});title.ariaLabel='Название карты';
   title.oninput=()=>draft.name=title.value;
   const text=el('textarea',{value:draft.text,maxLength:140,rows:2,placeholder:'Описание, по желанию'});text.ariaLabel='Описание';
   text.oninput=()=>draft.text=text.value;
   const shown=dialog(draft.doc?'Карта':'Новая карта',(box,end)=>{
     draw();paint();
-    box.append(el('div',{className:'bigcard'},card),el('div',{className:'meta',textContent:'Двигай картинку пальцем, масштаб ползунком.'}),range,
-      el('button',{textContent:'Сменить картинку',onclick:()=>end('image')}),title,text,rar,el('small',{className:'meta',textContent:'Рамка'}),skins,
-      el('small',{className:'meta',textContent:'Мифические не падают из паков: её дают за сбор всех остальных карт набора, если их от 20.'}),
-      el('button',{className:'pill save',textContent:'Сохранить',onclick:()=>{
-        if(!draft.name.trim())return toast('Впиши название');
-        draft.out=c;end('save');
-      }}),
-      ...(draft.doc?[el('button',{textContent:'Удалить карту',onclick:()=>end('delete')})]:[]));
+    box.append(el('div',{className:'bigcard edit'},card),el('div',{className:'meta',textContent:'Двигай картинку пальцем, масштаб ползунком.'}),range,
+      el('div',{className:'duo'},el('button',{textContent:'Сменить картинку',onclick:()=>end('image')}),...(draft.doc?[el('button',{textContent:'Удалить карту',onclick:()=>end('delete')})]:[])),
+      title,el('label',{className:'numrow'},el('span',{textContent:'Номер'}),number),text,rar,myth,el('small',{className:'meta',textContent:'Рамка'}),skins,
+      el('button',{className:'pill save',textContent:'Сохранить',onclick:()=>{draft.out=c;end('save')}}));
   });
   $('modal').onclick=null; /* a stray tap beside the sheet must not lose the work */
   return shown;
@@ -1913,7 +1968,7 @@ async function editCard(x,doc){
   if(editing)return;editing=true;
   let bmp=null;
   try{
-    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:doc?.r??0,fs:doc?.fs??null,n:doc?.n||1+Math.max(0,...myCards.map(c=>c.n||0)),fresh:true,moved:!doc};
+    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:doc?.r??0,fs:doc?.fs??null,n:doc?.n||1+Math.max(0,...inSet(x.uid).map(c=>c.n||0)),fresh:true,moved:!doc};
     const first=doc?await fetchBlob(doc.a):await chooseImage();if(!first)return;
     bmp=await createImageBitmap(first);
     for(;;){
@@ -1923,7 +1978,7 @@ async function editCard(x,doc){
         continue;
       }
       if(what==='delete'){
-        if(!await sure('Удалить карту?','«'+doc.name+'» исчезнет из набора и из альбома. Перья за неё не возвращаются.','Удалить'))continue;
+        if(!await sure('Удалить карту?','«'+ownCard(doc).name+'» исчезнет из набора и из альбома. Перья за неё не возвращаются.','Удалить'))continue;
         await aref(doc.id).delete();assets.delete(doc.a).catch(()=>{});myCards=myCards.filter(c=>c!==doc);drawMail();toast('Карта удалена');return;
       }
       if(what!=='save')return;
@@ -1931,6 +1986,9 @@ async function editCard(x,doc){
       toast('Сохраняю карту…');
       let pic=doc?.a;
       if(draft.moved||!doc)pic=(await put(await new Promise((ok,no)=>draft.out.toBlob(b=>b?ok(b):no(new Error('не удалось сжать')),'image/webp',.86)))).id;
+      /* a number that is taken changes hands */
+      const other=inSet(x.uid).find(c=>c!==doc&&c.n===draft.n);
+      if(other){const n=doc?doc.n:1+Math.max(...inSet(x.uid).map(c=>c.n));await aref(other.id).update({n});other.n=n}
       const card={kind:'mycard',uid:doc?.uid||uid(),set:x.uid,name:draft.name.trim(),text:draft.text.trim(),r:draft.r,n:draft.n,...(draft.fs==null?{}:{fs:draft.fs}),a:pic,created:doc?.created||Date.now()};
       const r=doc?aref(doc.id):aref();await r.set(card);
       if(doc&&doc.a!==pic)assets.delete(doc.a).catch(()=>{});
@@ -1944,6 +2002,27 @@ function drawMail(){
   const n=letters().length,b=$('mailbtn');b.dataset.n=n>99?'99+':n||'';
   mailPage.draw();albumPage.draw();workPage.draw();
 }
+
+/* ---- the bar between cabinet, shop, album and mail ---- */
+const HUB=[['home','Главная','<path d="M4 11l8-7 8 7M6 10v10h12V10"/>'],['cab','Кабинет','<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],['shop','Магазин','<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>'],
+  ['album','Альбом','<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 4v12"/>'],['mail','Почта','<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>']];
+const hubNow=()=>!$('wear').hidden?'':!$('shop').hidden?'shop':!$('mail').hidden?'mail':!$('cardbook').hidden||!$('work').hidden?'album':!$('cabinet').hidden?'cab':'';
+function goHub(k){
+  const at={cab:'cabinet',shop:'shop',album:'cardbook',mail:'mail'}[k];
+  if(k!=='home'&&k===hubNow()&&$('work').hidden)return $(at).scrollTo({top:0,behavior:'smooth'});
+  if(openSet)dropSet();
+  workPage.close();albumPage.close();mailPage.close();if(shopOpen)closeShop();if(cabOpen)closeCab();
+  ({home:()=>{},cab:openCabinet,shop:openShop,album:albumPage.show,mail:mailPage.show})[k]();
+}
+setTimeout(()=>{
+  const hub=$('hub');
+  hub.append(...HUB.map(([k,t,d])=>{const b=el('button',{type:'button',onclick:()=>goHub(k)});b.dataset.k=k;b.innerHTML='<svg class="ic" viewBox="0 0 24 24">'+d+'</svg><span>'+t+'</span>';return b}));
+  const sync=()=>{const now=hubNow();hub.hidden=!now;for(const b of hub.children){b.className=b.dataset.k===now?'on':'';b.ariaCurrent=b.dataset.k===now?'page':null}
+    hub.querySelector('[data-k=mail]').dataset.n=$('mailbtn').dataset.n||''};
+  const watch=new MutationObserver(sync);
+  for(const id of['cabinet','shop','cardbook','mail','work','wear'])watch.observe($(id),{attributes:true,attributeFilter:['hidden']});
+  watch.observe($('mailbtn'),{attributes:true,attributeFilter:['data-n']});sync();
+});
 
 /* ---- achievements and the frames they open ---- */
 const LINES=[
