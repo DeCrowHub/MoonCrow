@@ -22,6 +22,12 @@ input[type=text],input[type=search]{background:var(--card);border:1px solid var(
 #box .plist .part{display:flex;gap:12px;align-items:center;text-align:left;padding:8px;margin:0;width:100%}
 .plist .part .cover{width:54px;flex:none}.plist .part .cover span{font-size:10px;padding:4px}
 .plist .part>span{display:flex;flex-direction:column;min-width:0;gap:2px}.plist .part b{overflow-wrap:anywhere}.plist .part small{color:var(--mute);font-size:12px}
+.dlist{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.drow{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:1px solid var(--line);border-radius:8px}
+.drow i{flex:none;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--mute)}.drow i.good{background:#4caf72}.drow i.bad{background:#e0a33c}
+.drow span,.derr{display:flex;flex-direction:column;min-width:0}.drow b{font-weight:500;font-size:14px}.drow small{color:var(--mute);font-size:12px;white-space:pre-line;overflow-wrap:anywhere}
+.derr{padding:8px 12px;border-left:2px solid var(--acc);background:var(--panel);border-radius:0 8px 8px 0;font-size:13px;overflow-wrap:anywhere}.derr b{font-weight:500}.derr small{color:var(--mute);font-size:11px}
+#box h4{margin:12px 0 6px;font:600 12px Roboto,system-ui,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b090a">
 </head>
@@ -269,7 +275,7 @@ header h1{flex:1;min-width:0}.screen .body_{padding-bottom:150px}#cabinet{paddin
 <span id="gbartext" style="flex:1;min-width:0">Для синхронизации нужен вход</span>
 <button type="button" class="pill" onclick="MC.signIn()">Войти</button>
 <button type="button" aria-label="Скрыть" onclick="this.parentNode.hidden=true">✕</button></div>
-<script src="drive.js?v=8"></script>
+<script src="drive.js?v=9"></script>
 <script>
 const $=id=>document.getElementById(id);
 const ICONS={
@@ -343,7 +349,7 @@ const iref=(a,id)=>aref(a).collection('items').doc(id);
 const mb=n=>n<1048576*1024?(n/1048576).toFixed(n<10485760?1:0)+' МБ':(n/1073741824).toFixed(2)+' ГБ';
 const plural=(n,a,b,c)=>n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
 let tt;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4000)}
-const fail=e=>{console.error(e);toast(e&&e.code==='quota_exceeded'?'Хранилище заполнено. Удали что-нибудь.':'Не получилось: '+((e&&e.message)||e))};
+const fail=e=>{console.error(e);window.MC?.note?.(e);toast(e&&e.code==='quota_exceeded'?'Хранилище заполнено. Удали что-нибудь.':'Не получилось: '+((e&&e.message)||e))};
 
 /* phone back button: one layer at a time */
 const layers=[];
@@ -1405,11 +1411,42 @@ function tagCard(){
 function settingsCard(){
   const groups=[['Вид',[['look','Оформление: '+LOOKS[document.documentElement.dataset.look||'']],['grid','Размер сетки: '+GRIDS[gridKey()][0]],['sort','Сортировка: '+SORTS[sort]],['blur','Размытие обложек']]],
     ['Файлы',[['compress','Сжимать большие картинки: '+(compress?'да':'нет')],['backup','Полная копия'],['restore','Восстановить из копии']]],
-    ['Защита',[['pin',settings.pin?'Изменить или убрать PIN':'Поставить PIN']]]];
-  return el('div',{},...groups.map(([name,rows])=>el('section',{className:'card'},el('h3',{textContent:name}),...rows.map(([v,t])=>btn(t,MENU[v],async()=>{
+    ['Защита',[['pin',settings.pin?'Изменить или убрать PIN':'Поставить PIN']]],
+    ...(window.MC?.diag?[['Помощь',[['diag','Диагностика']]]]:[])];
+  return el('div',{},...groups.map(([name,rows])=>el('section',{className:'card'},el('h3',{textContent:name}),...rows.map(([v,t])=>btn(t,MENU[v]||'gear',async()=>{
+    if(v==='diag')return diagSheet();
     if(v==='backup')closeCab();
     await runMenu(v);if(cabOpen)renderCabinet();
   },{className:'row'})))));
+}
+/* diagnostics: what works, what waits, what went wrong */
+const when=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function diagSheet(){
+  const D=window.MC.diag;
+  return dialog('Диагностика',(box)=>{
+    const row=(ok,name,text)=>el('div',{className:'drow'},el('i',{className:ok===true?'good':ok===false?'bad':''}),el('span',{},el('b',{textContent:name}),el('small',{textContent:text})));
+    const state=el('div',{className:'dlist'}),result=el('div',{className:'dlist'}),errors=el('div',{className:'dlist'});
+    const retry=btn('Повторить отправку','restore',async()=>{await D.retry();toast('Пробую отправить…');setTimeout(paint,2000)},{className:'row'});
+    let sure=false;const wipe=btn('Очистить журнал','trash',()=>{if(!sure){sure=true;setBtn(wipe,'Точно очистить?','trash');return}sure=false;D.clear();setBtn(wipe,'Очистить журнал','trash');paint()},{className:'row danger'});
+    async function paint(){
+      const s=await D.state(),n=s.queue.reduce((a,x)=>a+x.n,0),log=D.log();
+      state.replaceChildren(
+        row(s.storage,'Память телефона',s.storage?'Открыта':'Не открывается'),
+        row(s.online&&s.signed,'Google Drive',!s.online?'Нет интернета':s.signed?'Подключён':'Нужен вход'),
+        row(!n,'Синхронизация',s.synced?'Последняя: '+when(s.synced):'Ещё не было'),
+        row(!n,'Очередь',n?s.queue.map(x=>x.label+': '+x.n+', '+x.state+(x.why?' · '+x.why:'')).join('\n'):'Пусто'));
+      retry.hidden=!n;wipe.hidden=!log.length;
+      errors.replaceChildren(...(log.length?log.slice(0,15).map(x=>el('div',{className:'derr'},el('small',{textContent:when(x.t)+(x.n>1?' · ×'+x.n:'')}),el('b',{textContent:x.op+' · '+x.what}),el('span',{textContent:x.why}),el('small',{textContent:x.result}))):[el('p',{className:'meta',textContent:'Ошибок не было.'})]));
+    }
+    const check=el('button',{className:'pill',textContent:'Запустить проверку',onclick:async()=>{
+      check.disabled=true;check.textContent='Проверяю…';
+      try{result.replaceChildren(el('h4',{textContent:'Результат проверки'}),...(await D.check()).map(x=>row(x.ok,x.name,x.text)))}catch(e){result.replaceChildren(el('p',{textContent:'Проверка не прошла: '+(e.message||e)}))}
+      check.disabled=false;check.textContent='Запустить проверку';paint();
+    }});
+    box.append(state,check,result,retry,el('h4',{textContent:'Последние ошибки'}),errors,
+      btn('Экспорт журнала','backup',async()=>save('mooncrow-log-'+new Date().toISOString().slice(0,10)+'.txt',new Blob(['\ufeff'+await D.report()],{type:'text/plain;charset=utf-8'})),{className:'row'}),wipe);
+    paint();
+  });
 }
 function renderCabinet(){
   const top=$('cabinet').scrollTop;
