@@ -122,6 +122,8 @@ body.over #selbar{display:none}#wear{padding-bottom:calc(96px + env(safe-area-in
 .cardgrid button.offer small{display:block;margin-top:4px;font-size:12px;color:var(--ink);text-align:center}.cardgrid button.offer.poor small{color:var(--mute)}.cardgrid button.offer.poor .tcard{filter:brightness(.6)}
 .rarchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.rarchips button{border:1px solid var(--line);border-radius:18px;padding:6px 12px;font-size:13px;background:var(--panel)}.rarchips button.on{border-color:currentColor}
 #box label.onlyrow{display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--ink);font-size:14px}#box label.onlyrow input{flex:none;width:20px;height:20px;accent-color:var(--acc)}
+.awtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.awtabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:44px;padding:5px 3px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--mute);font-size:13px}.awtabs button.on{background:var(--panel);color:var(--ink);border-color:color-mix(in srgb,var(--acc) 60%,transparent)}.awtabs small{font-size:11px;color:var(--mute)}.awtabs.sub button{border-radius:18px}
+#box .rarpick[hidden]{display:none}
 .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#box .skins button{display:block;padding:4px;border:1px solid var(--line);border-radius:10px;background:none;text-align:center;min-width:0}#box .skins button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.skins small{display:block;margin-top:6px}#box .rarpick.four{grid-template-columns:repeat(4,1fr)}#box .four button{padding-left:0;padding-right:0;font-size:11px}
 .tcard.r3,.tcard.r4,.tcard.r5{box-shadow:0 0 10px color-mix(in srgb,var(--rc) 75%,transparent)}
 .tcard.locked{box-shadow:none}.tcard.locked .fr{opacity:.4}.tcard i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 34cqw Georgia,serif;font-style:normal;color:color-mix(in srgb,var(--rc) 60%,transparent)}
@@ -192,7 +194,7 @@ button.author{padding:4px 0;border:0;background:none;color:var(--acc);font-size:
 <button id="up" class="round" aria-label="Назад" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
 <span id="logo"><svg class="crow" viewBox="180 120 740 740" aria-hidden="true"><path style="fill:var(--acc,#b8474f)" d="M535.6 151.0A300 300 0 1 0 823.4 593.6A265 265 0 0 1 535.6 151.0Z"/><g transform="translate(1060 0) scale(-1 1)"><g transform="translate(55 40) scale(.93)"><path style="fill:var(--ink)" fill-rule="evenodd" d="M551.5 592.8L542.0 590.5Q599.5 625.5 633.2 643.0Q667.0 660.5 701.5 675.5Q736.0 690.5 736.0 690.5L791.5 709.5Q677.5 612.0 663.5 609.5Q649.5 607.0 631.2 600.0Q613.0 593.0 597.5 595.0Q582.0 597.0 571.5 596.0Q561.0 595.0 561.0 595.0ZM335.5 249.2Q326.5 255.5 316.8 267.0Q307.0 278.5 292.0 307.0Q277.0 335.5 277.0 335.5L260.5 358.5L280.0 354.5Q266.0 380.0 261.5 394.5Q257.0 409.0 257.0 409.0L257.5 411.5Q268.0 400.5 268.0 400.5L276.0 396.5Q268.0 419.5 266.0 430.2Q264.0 441.0 263.8 455.2Q263.5 469.5 265.2 481.5Q267.0 493.5 270.0 503.5Q273.0 513.5 273.0 513.5L279.5 527.0L282.0 496.5L284.0 496.0Q290.0 517.5 296.8 532.5Q303.5 547.5 309.0 556.5Q314.5 565.5 323.2 576.8Q332.0 588.0 345.8 601.2Q359.5 614.5 377.5 627.5Q395.5 640.5 395.5 640.5L430.5 711.5Q398.0 758.5 389.0 769.0Q380.0 779.5 371.5 782.5Q363.0 785.5 348.8 785.0Q334.5 784.5 331.5 785.2Q328.5 786.0 322.2 790.5Q316.0 795.0 316.0 795.0L310.5 804.5L365.5 804.5Q371.0 796.0 377.5 790.2Q384.0 784.5 394.5 781.5Q405.0 778.5 427.8 748.0Q450.5 717.5 450.5 717.5L466.5 704.0L461.0 669.5Q474.0 685.0 474.0 685.0L491.5 715.0Q467.0 758.5 461.0 767.8Q455.0 777.0 449.8 781.5Q444.5 786.0 437.0 787.8Q429.5 789.5 412.5 789.2Q395.5 789.0 389.5 792.8Q383.5 796.5 383.5 796.5L378.0 804.5L518.0 804.5Q514.5 798.0 510.2 794.5Q506.0 791.0 503.5 790.2Q501.0 789.5 490.5 790.0Q480.0 790.5 477.8 789.8Q475.5 789.0 475.5 789.0L472.0 783.5Q513.5 719.5 513.5 719.5L528.5 707.5L532.0 677.5Q581.0 691.5 616.0 731.0Q651.0 770.5 661.0 777.0Q671.0 783.5 681.0 786.5Q691.0 789.5 691.0 789.5L707.5 789.5L647.5 712.5Q728.5 788.0 734.0 791.8Q739.5 795.5 751.5 800.5Q763.5 805.5 771.8 807.0Q780.0 808.5 790.0 808.5Q800.0 808.5 800.0 808.5L819.5 804.5Q694.0 686.5 667.0 674.8Q640.0 663.0 618.0 652.0Q596.0 641.0 557.8 618.5Q519.5 596.0 504.2 595.5Q489.0 595.0 489.0 595.0L459.0 587.0L475.5 610.0L474.0 611.0Q433.0 586.0 416.0 570.2Q399.0 554.5 389.0 541.2Q379.0 528.0 372.2 515.5Q365.5 503.0 361.0 488.5Q356.5 474.0 356.0 462.0Q355.5 450.0 357.5 441.5Q359.5 433.0 363.8 425.8Q368.0 418.5 375.8 412.0Q383.5 405.5 383.5 405.5L406.5 398.5Q390.5 409.5 382.8 419.2Q375.0 429.0 372.5 437.5Q370.0 446.0 370.5 458.0Q371.0 470.0 375.0 482.0Q379.0 494.0 385.0 504.5Q391.0 515.0 399.5 525.5Q408.0 536.0 420.8 546.8Q433.5 557.5 444.2 563.5Q455.0 569.5 462.8 572.5Q470.5 575.5 478.8 577.5Q487.0 579.5 487.0 579.5L504.5 580.5Q465.0 543.5 457.2 534.0Q449.5 524.5 449.5 524.5L440.5 509.5Q482.5 544.5 501.8 556.0Q521.0 567.5 530.8 571.5Q540.5 575.5 550.0 578.0Q559.5 580.5 566.5 581.5Q573.5 582.5 573.5 582.5L592.0 582.0Q557.0 553.5 545.2 541.5Q533.5 529.5 533.5 529.5L526.0 519.0Q579.0 557.5 602.5 570.5Q626.0 583.5 646.2 590.5Q666.5 597.5 674.5 599.0Q682.5 600.5 682.5 600.5L702.0 601.0Q591.5 496.0 576.0 476.5Q560.5 457.0 545.0 441.0Q529.5 425.0 509.5 410.0Q489.5 395.0 472.0 387.0Q454.5 379.0 447.0 369.8Q439.5 360.5 437.5 356.0Q435.5 351.5 435.0 345.5Q434.5 339.5 436.8 333.8Q439.0 328.0 444.2 322.0Q449.5 316.0 455.0 313.2Q460.5 310.5 494.8 306.8Q529.0 303.0 529.0 303.0L539.5 306.0Q536.5 297.5 531.5 291.5Q526.5 285.5 519.8 280.8Q513.0 276.0 506.0 273.0Q499.0 270.0 477.0 265.5Q455.0 261.0 449.5 255.8Q444.0 250.5 438.0 246.8Q432.0 243.0 418.2 238.5Q404.5 234.0 391.8 233.5Q379.0 233.0 372.5 234.0Q366.0 235.0 355.2 239.0Q344.5 243.0 335.5 249.2ZM390.0 269.0L386.5 267.0Q407.5 265.5 407.5 265.5L429.0 274.0Q415.0 284.0 411.2 284.2Q407.5 284.5 404.8 283.2Q402.0 282.0 397.8 276.5Q393.5 271.0 393.5 271.0Z"/><ellipse fill="#c8323f" cx="408" cy="275" rx="17" ry="11"/></g></g></svg></span>
 <h1 id="htitle" class="app">MoonCrow</h1>
-<button id="secbtn" aria-haspopup="true" aria-expanded="false" aria-label="Раздел"><span id="secname">Аниме 1</span><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+<button id="secbtn" aria-haspopup="true" aria-expanded="false" aria-label="Раздел"><span id="secname">Свет</span><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
 <div class="tabs" id="tabs" hidden></div>
 <button id="mailbtn" class="hbtn" hidden aria-label="Почта"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg></button>
 <button id="cardbookbtn" class="hbtn" hidden aria-label="Альбом"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 4v12"/></svg></button>
@@ -456,7 +458,7 @@ grid(gridKey());
 setBtn($('add'),'Манга','plus');
 async function blurSections(){
   await dialog('Размытие обложек',(box,end)=>{
-    const d=el('div',{className:'opts'}),names={manga:'Манга',anime:'Аниме 1',anime2:'Аниме 2'};
+    const d=el('div',{className:'opts'}),names={manga:'Манга',anime:'Свет',anime2:'Тень'};
     const draw=()=>d.replaceChildren(...Object.entries(names).map(([k,t])=>chip(t+': '+(sectionBlur(k)?'да':'нет'),sectionBlur(k),async()=>{
       const next=Object.fromEntries(Object.keys(names).map(x=>[x,sectionBlur(x)]));next[k]=!next[k];
       const was=prefs;prefs={kind:'prefs',blur:next};draw();renderHome();
@@ -522,7 +524,7 @@ const editTags=(title,current)=>dialog(title,(box,end)=>{
 });
 
 /* catalogs: cover, name and link, no video */
-const CATS={anime:'Аниме 1',anime2:'Аниме 2','':'Манга'},ROOT='anime';
+const CATS={anime:'Свет',anime2:'Тень','':'Манга'},ROOT='anime';
 const isAnime=k=>k==='anime'||k==='anime2';
 const CSORT={rating:'По оценке',fresh:'Дата: новые',old:'Дата: старые',name:'По названию',added:'Недавно добавленные'};
 let cstat='',cat='anime',titles=[],cfav=false,closeCat=()=>{},csort='fresh';const csortKey=()=>isAnime(cat)?'cn.csort.'+cat:'cn.csort';const ctags=new Set();
@@ -1484,11 +1486,11 @@ function statsCard(){
   const byStatus=cats=>{const list=titles.filter(t=>cats.includes(t.cat));return el('div',{className:'counts four'},...Object.entries(STATUS).map(([k,t])=>big(list.filter(x=>x.status===k).length,t)))};
   return el('section',{className:'card'},el('h3',{textContent:'Статистика'}),
     el('div',{className:'counts'},big(sum,'стр. за неделю'),big(stats.total||0,'стр. всего'),big(streak(),'дней подряд')),chart,
-    el('h4',{textContent:'Аниме 1'}),byStatus(['anime']),el('h4',{textContent:'Аниме 2'}),byStatus(['anime2']),
+    el('h4',{textContent:'Свет'}),byStatus(['anime']),el('h4',{textContent:'Тень'}),byStatus(['anime2']),
     el('div',{className:'legend'},el('span',{textContent:'Средняя оценка'}),el('b',{textContent:avg})));
 }
 
-const RANKS=[[0,'Птенец'],[5,'Воронёнок'],[10,'Ворон'],[18,'Чёрное крыло'],[28,'Вестник луны'],[43,'Лунный ворон']];
+const RANKS=[[0,'Птенец'],[10,'Воронёнок'],[25,'Ворон'],[50,'Чёрное крыло'],[90,'Вестник луны'],[150,'Лунный ворон']];
 function rankLine(){
   const n=earned().size,now=RANKS.filter(r=>n>=r[0]).at(-1),next=RANKS.find(r=>n<r[0]);
   return el('div',{className:'rank'},el('b',{textContent:now[1]}),el('small',{textContent:next?'до звания «'+next[1]+'»: '+(next[0]-n)+' '+plural(next[0]-n,'достижение','достижения','достижений'):'высшее звание'}));
@@ -1497,7 +1499,7 @@ function rankLine(){
 const GOODS={"sf_gold": {"slot": "frame", "name": "Золотое кольцо", "price": 200, "art": "<circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"#d4ad55\" stroke-width=\"6\" /><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"none\" stroke=\"#d4ad55\" stroke-width=\"1.6\" /><circle cx=\"175.0\" cy=\"100.0\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"165.0\" cy=\"137.5\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"137.5\" cy=\"165.0\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"100.0\" cy=\"175.0\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"62.5\" cy=\"165.0\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"35.0\" cy=\"137.5\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"25.0\" cy=\"100.0\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"35.0\" cy=\"62.5\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"62.5\" cy=\"35.0\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"100.0\" cy=\"25.0\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"137.5\" cy=\"35.0\" r=\"2.4\" fill=\"#d4ad55\"/><circle cx=\"165.0\" cy=\"62.5\" r=\"2.4\" fill=\"#d4ad55\"/>"}, "sf_blood": {"slot": "frame", "name": "Кровавая луна", "price": 300, "art": "<circle cx=\"100\" cy=\"100\" r=\"68\" fill=\"none\" stroke=\"#c9283a\" stroke-width=\"3\" /><path d=\"M167.7 124.6A72 72 0 1 1 75.4 32.3L75.4 32.3 L62.5 35.1 L49.9 40.3 L38.1 48.1 L27.7 58.3 L19.3 70.6 L13.3 84.7 L10.0 100.0 L9.9 115.9 L12.9 131.7 L19.0 146.8 L28.0 160.4 L39.6 172.0 L53.2 181.0 L68.3 187.1 L84.1 190.1 L100.0 190.0 L115.3 186.7 L129.4 180.7 L141.7 172.3 L151.9 161.9 L159.7 150.1 L164.9 137.5 L167.7 124.6Z\" fill=\"#c9283a\"/>"}, "sf_stars": {"slot": "frame", "name": "Созвездие", "price": 400, "art": "<circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"#d8d4e4\" stroke-width=\"1.5\" stroke-dasharray=\"3 6\"/><path d=\"M100.0 6.0L103.8 16.2L114.0 20.0L103.8 23.8L100.0 34.0L96.2 23.8L86.0 20.0L96.2 16.2Z\" fill=\"#d8d4e4\"/><path d=\"M159.0 43.5L160.9 48.6L166.0 50.5L160.9 52.4L159.0 57.5L157.1 52.4L152.0 50.5L157.1 48.6Z\" fill=\"#d8d4e4\"/><path d=\"M183.7 98.3L186.1 104.9L192.7 107.3L186.1 109.7L183.7 116.3L181.3 109.7L174.7 107.3L181.3 104.9Z\" fill=\"#d8d4e4\"/><path d=\"M143.6 156.3L145.2 160.7L149.6 162.3L145.2 163.9L143.6 168.3L142.0 163.9L137.6 162.3L142.0 160.7Z\" fill=\"#d8d4e4\"/><path d=\"M85.8 169.8L88.8 177.8L96.8 180.8L88.8 183.8L85.8 191.8L82.8 183.8L74.8 180.8L82.8 177.8Z\" fill=\"#d8d4e4\"/><path d=\"M33.3 131.5L35.2 136.6L40.3 138.5L35.2 140.4L33.3 145.5L31.4 140.4L26.3 138.5L31.4 136.6Z\" fill=\"#d8d4e4\"/><path d=\"M19.8 69.5L22.2 76.1L28.8 78.5L22.2 80.9L19.8 87.5L17.4 80.9L10.8 78.5L17.4 76.1Z\" fill=\"#d8d4e4\"/><path d=\"M56.4 31.7L58.0 36.1L62.4 37.7L58.0 39.3L56.4 43.7L54.8 39.3L50.4 37.7L54.8 36.1Z\" fill=\"#d8d4e4\"/>"}, "sf_petals": {"slot": "frame", "name": "Лепестки", "price": 500, "art": "<circle cx=\"100\" cy=\"100\" r=\"69\" fill=\"none\" stroke=\"#f0a3bd\" stroke-width=\"3\" /><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.95\" transform=\"rotate(0 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.6\" transform=\"rotate(30 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.95\" transform=\"rotate(60 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.6\" transform=\"rotate(90 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.95\" transform=\"rotate(120 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.6\" transform=\"rotate(150 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.95\" transform=\"rotate(180 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.6\" transform=\"rotate(210 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.95\" transform=\"rotate(240 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.6\" transform=\"rotate(270 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.95\" transform=\"rotate(300 100 100)\"/><ellipse cx=\"100\" cy=\"20\" rx=\"7\" ry=\"13\" fill=\"#f0a3bd\" opacity=\"0.6\" transform=\"rotate(330 100 100)\"/>"}, "sf_frost": {"slot": "frame", "name": "Морозные кристаллы", "price": 650, "art": "<circle cx=\"100\" cy=\"100\" r=\"69\" fill=\"none\" stroke=\"#9fd8f5\" stroke-width=\"4\" /><path d=\"M168.7 94.0L195.0 100.0L168.7 106.0Z\" fill=\"#9fd8f5\"/><path d=\"M162.5 129.2L171.9 141.5L156.5 139.6Z\" fill=\"#9fd8f5\"/><path d=\"M139.6 156.5L141.5 171.9L129.2 162.5Z\" fill=\"#9fd8f5\"/><path d=\"M106.0 168.7L100.0 195.0L94.0 168.7Z\" fill=\"#9fd8f5\"/><path d=\"M70.8 162.5L58.5 171.9L60.4 156.5Z\" fill=\"#9fd8f5\"/><path d=\"M43.5 139.6L28.1 141.5L37.5 129.2Z\" fill=\"#9fd8f5\"/><path d=\"M31.3 106.0L5.0 100.0L31.3 94.0Z\" fill=\"#9fd8f5\"/><path d=\"M37.5 70.8L28.1 58.5L43.5 60.4Z\" fill=\"#9fd8f5\"/><path d=\"M60.4 43.5L58.5 28.1L70.8 37.5Z\" fill=\"#9fd8f5\"/><path d=\"M94.0 31.3L100.0 5.0L106.0 31.3Z\" fill=\"#9fd8f5\"/><path d=\"M129.2 37.5L141.5 28.1L139.6 43.5Z\" fill=\"#9fd8f5\"/><path d=\"M156.5 60.4L171.9 58.5L162.5 70.8Z\" fill=\"#9fd8f5\"/><circle cx=\"100\" cy=\"100\" r=\"76\" fill=\"none\" stroke=\"#9fd8f5\" stroke-width=\"1\" />"}, "sf_flame": {"slot": "frame", "name": "Синее пламя", "price": 800, "art": "<path d=\"M167.2 89.4Q185.9 103.0 193.1 123.2Q177.9 118.0 167.2 110.6Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M166.8 113.0Q179.7 132.2 171.3 148.1Q167.1 143.6 159.5 133.0Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><path d=\"M158.3 135.0Q163.9 157.5 156.4 177.7Q148.1 163.9 144.6 151.3Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M142.8 152.8Q140.4 175.9 123.7 182.7Q123.4 176.5 124.4 163.5Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><path d=\"M122.1 164.3Q112.0 185.2 93.3 195.8Q95.8 179.9 101.2 168.0Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M98.8 168.0Q82.1 184.1 65.0 178.6Q68.7 173.6 77.9 164.3Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><path d=\"M75.6 163.5Q54.4 172.9 33.3 169.1Q45.4 158.5 57.2 152.8Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M55.4 151.3Q32.2 152.9 22.7 137.7Q28.7 136.3 41.7 135.0Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><path d=\"M40.5 133.0Q18.2 126.6 4.5 110.0Q20.6 109.7 33.2 113.0Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M32.8 110.6Q14.1 97.0 16.6 79.2Q22.1 82.0 32.8 89.4Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><path d=\"M33.2 87.0Q20.3 67.8 20.4 46.3Q32.9 56.4 40.5 67.0Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M41.7 65.0Q36.1 42.5 49.5 30.4Q51.9 36.1 55.4 48.7Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><path d=\"M57.2 47.2Q59.6 24.1 73.5 7.7Q76.6 23.5 75.6 36.5Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M77.9 35.7Q88.0 14.8 106.0 14.2Q104.2 20.1 98.8 32.0Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><path d=\"M101.2 32.0Q117.9 15.9 139.0 12.3Q131.3 26.4 122.1 35.7Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M124.4 36.5Q145.6 27.1 159.7 38.1Q154.6 41.5 142.8 47.2Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><path d=\"M144.6 48.7Q167.8 47.1 186.3 57.9Q171.3 63.7 158.3 65.0Z\" fill=\"#5b8cff\" opacity=\"0.95\"/><path d=\"M159.5 67.0Q181.8 73.4 185.5 91.0Q179.4 90.3 166.8 87.0Z\" fill=\"#5b8cff\" opacity=\"0.65\"/><circle cx=\"100\" cy=\"100\" r=\"69\" fill=\"none\" stroke=\"#5b8cff\" stroke-width=\"5\" />"}, "bg_moon": {"slot": "bg", "name": "Лунная ночь", "price": 300}, "bg_dusk": {"slot": "bg", "name": "Багровый закат", "price": 400}, "bg_forest": {"slot": "bg", "name": "Туманный лес", "price": 500}, "bg_arches": {"slot": "bg", "name": "Готические арки", "price": 600}, "bg_sky": {"slot": "bg", "name": "Звёздное небо", "price": 800}, "bg_feathers": {"slot": "bg", "name": "Вороньи перья", "price": 1000}, "t_reader": {"slot": "title", "name": "Ночной читатель", "price": 100}, "t_keeper": {"slot": "title", "name": "Хранитель библиотеки", "price": 150}, "t_moon": {"slot": "title", "name": "Дитя полнолуния", "price": 150}, "t_friend": {"slot": "title", "name": "Друг воронов", "price": 200}, "t_marathon": {"slot": "title", "name": "Марафонец", "price": 200}, "t_critic": {"slot": "title", "name": "Строгий критик", "price": 250}, "t_collector": {"slot": "title", "name": "Собиратель", "price": 300}, "t_shadow": {"slot": "title", "name": "Страж теней", "price": 350}, "t_night": {"slot": "title", "name": "Повелитель ночи", "price": 400}, "t_legend": {"slot": "title", "name": "Легенда MoonCrow", "price": 500}, "b_moon": {"slot": "badge", "name": "Полумесяц", "price": 100, "art": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#e8d9a0\" d=\"M15 3a9.5 9.5 0 1 0 6 15A8 8 0 0 1 15 3z\"/></svg>"}, "b_star": {"slot": "badge", "name": "Звезда", "price": 100, "art": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#f2c84b\" d=\"M12 2l2.9 6.4 7 .7-5.2 4.7 1.500 6.900L12 17.200 5.800 20.700l1.500-6.900L2.100 9.100l7-.7z\"/></svg>"}, "b_feather": {"slot": "badge", "name": "Перо", "price": 150, "art": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#b9b4cf\" d=\"M20 3C11 4 6 9 5 17l-2 4 2 .500 2-3c8 0 13-6 13-15.500z\"/></svg>"}, "b_heart": {"slot": "badge", "name": "Сердце", "price": 150, "art": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#d93a4e\" d=\"M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z\"/></svg>"}, "b_drop": {"slot": "badge", "name": "Капля", "price": 200, "art": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#c9283a\" d=\"M12 2C8 8 5 11.500 5 15a7 7 0 0 0 14 0c0-3.500-3-7-7-13z\"/></svg>"}, "b_bolt": {"slot": "badge", "name": "Молния", "price": 200, "art": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#6fb4ff\" d=\"M14 2L4 14h6l-1 8 11-13h-7z\"/></svg>"}, "b_crown": {"slot": "badge", "name": "Корона", "price": 300, "art": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#d4ad55\" d=\"M3 7l5 4 4-7 4 7 5-4-2 12H5z\"/></svg>"}, "b_gem": {"slot": "badge", "name": "Алмаз", "price": 400, "art": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"#9fd8f5\" d=\"M6 3h12l4 6-10 12L2 9z\"/></svg>"}};
 Object.assign(GOODS,{"sf_set0": {"slot": "frame", "name": "Набор «Ночной лес»", "price": 0, "set": 0, "art": "<circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"#57c48a\" stroke-width=\"7\"/><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"none\" stroke=\"#57c48a\" stroke-width=\"1.2\"/><circle cx=\"180.0\" cy=\"100.0\" r=\"5\" fill=\"#57c48a\"/><circle cx=\"169.3\" cy=\"140.0\" r=\"3\" fill=\"#57c48a\"/><circle cx=\"140.0\" cy=\"169.3\" r=\"3\" fill=\"#57c48a\"/><circle cx=\"100.0\" cy=\"180.0\" r=\"5\" fill=\"#57c48a\"/><circle cx=\"60.0\" cy=\"169.3\" r=\"3\" fill=\"#57c48a\"/><circle cx=\"30.7\" cy=\"140.0\" r=\"3\" fill=\"#57c48a\"/><circle cx=\"20.0\" cy=\"100.0\" r=\"5\" fill=\"#57c48a\"/><circle cx=\"30.7\" cy=\"60.0\" r=\"3\" fill=\"#57c48a\"/><circle cx=\"60.0\" cy=\"30.7\" r=\"3\" fill=\"#57c48a\"/><circle cx=\"100.0\" cy=\"20.0\" r=\"5\" fill=\"#57c48a\"/><circle cx=\"140.0\" cy=\"30.7\" r=\"3\" fill=\"#57c48a\"/><circle cx=\"169.3\" cy=\"60.0\" r=\"3\" fill=\"#57c48a\"/><path d=\"M100 2l7 16l-7 9l-7-9z\" fill=\"#57c48a\"/>"}, "sf_set1": {"slot": "frame", "name": "Набор «Вороний замок»", "price": 0, "set": 1, "art": "<circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"#e0b040\" stroke-width=\"7\"/><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"none\" stroke=\"#e0b040\" stroke-width=\"1.2\"/><circle cx=\"180.0\" cy=\"100.0\" r=\"5\" fill=\"#e0b040\"/><circle cx=\"169.3\" cy=\"140.0\" r=\"3\" fill=\"#e0b040\"/><circle cx=\"140.0\" cy=\"169.3\" r=\"3\" fill=\"#e0b040\"/><circle cx=\"100.0\" cy=\"180.0\" r=\"5\" fill=\"#e0b040\"/><circle cx=\"60.0\" cy=\"169.3\" r=\"3\" fill=\"#e0b040\"/><circle cx=\"30.7\" cy=\"140.0\" r=\"3\" fill=\"#e0b040\"/><circle cx=\"20.0\" cy=\"100.0\" r=\"5\" fill=\"#e0b040\"/><circle cx=\"30.7\" cy=\"60.0\" r=\"3\" fill=\"#e0b040\"/><circle cx=\"60.0\" cy=\"30.7\" r=\"3\" fill=\"#e0b040\"/><circle cx=\"100.0\" cy=\"20.0\" r=\"5\" fill=\"#e0b040\"/><circle cx=\"140.0\" cy=\"30.7\" r=\"3\" fill=\"#e0b040\"/><circle cx=\"169.3\" cy=\"60.0\" r=\"3\" fill=\"#e0b040\"/><path d=\"M100 2l7 16l-7 9l-7-9z\" fill=\"#e0b040\"/>"}, "sf_set2": {"slot": "frame", "name": "Набор «Лунные реликвии»", "price": 0, "set": 2, "art": "<circle cx=\"100\" cy=\"100\" r=\"70\" fill=\"none\" stroke=\"#9a8cff\" stroke-width=\"7\"/><circle cx=\"100\" cy=\"100\" r=\"80\" fill=\"none\" stroke=\"#9a8cff\" stroke-width=\"1.2\"/><circle cx=\"180.0\" cy=\"100.0\" r=\"5\" fill=\"#9a8cff\"/><circle cx=\"169.3\" cy=\"140.0\" r=\"3\" fill=\"#9a8cff\"/><circle cx=\"140.0\" cy=\"169.3\" r=\"3\" fill=\"#9a8cff\"/><circle cx=\"100.0\" cy=\"180.0\" r=\"5\" fill=\"#9a8cff\"/><circle cx=\"60.0\" cy=\"169.3\" r=\"3\" fill=\"#9a8cff\"/><circle cx=\"30.7\" cy=\"140.0\" r=\"3\" fill=\"#9a8cff\"/><circle cx=\"20.0\" cy=\"100.0\" r=\"5\" fill=\"#9a8cff\"/><circle cx=\"30.7\" cy=\"60.0\" r=\"3\" fill=\"#9a8cff\"/><circle cx=\"60.0\" cy=\"30.7\" r=\"3\" fill=\"#9a8cff\"/><circle cx=\"100.0\" cy=\"20.0\" r=\"5\" fill=\"#9a8cff\"/><circle cx=\"140.0\" cy=\"30.7\" r=\"3\" fill=\"#9a8cff\"/><circle cx=\"169.3\" cy=\"60.0\" r=\"3\" fill=\"#9a8cff\"/><path d=\"M100 2l7 16l-7 9l-7-9z\" fill=\"#9a8cff\"/>"}});
 const LEVEL_PAY=50,AWARD_PAY=[5,10,20,35,60,150,400];
-const awardPay=id=>{for(const l of LINES){const i=l.steps.findIndex(st=>l.key+st===id);if(i>=0)return AWARD_PAY[l.key==='all'?6:i]}return 0};
+const awardPay=id=>AWARD_PAY[BYID.get(id)?.tier??OLD.get(id)]||0;
 const mine=()=>profile.own||[];
 const worn=slot=>mine().includes(profile[slot])&&GOODS[profile[slot]]?.slot===slot?profile[slot]:'';
 const earnedFeathers=(p=profile)=>(p.dust||0)+(p.test||0)+(p.daily?.total||0)+LEVEL_PAY*Math.max(0,(p.lvlPaid||1)-1)+(p.ach||[]).reduce((n,id)=>n+awardPay(id),0);
@@ -1575,7 +1577,7 @@ const CARDS=[{"id": "c01", "set": 0, "r": 0, "name": "Дозорный", "text":
 const SETS=["Ночной лес", "Вороний замок", "Лунные реликвии"];
 const RAR=[['Обычная','#9a9a9a'],['Необычная','#4caf6a'],['Редкая','#4d8dff'],['Эпическая','#a85cf0'],['Легендарная','#e0b040'],['Мифическая','#e0404a']];
 const AWARD_CARD=[0,0,1,2,2,3,4],ODDS=[50,28,14,6,2],DUST=[10,15,25,60,150,0],PACK_PRICE=150,SET_PAY=300;
-const tierIndex=id=>{for(const l of LINES){const i=l.steps.findIndex(st=>l.key+st===id);if(i>=0)return l.key==='all'?6:i}return 0};
+const tierIndex=id=>BYID.get(id)?.tier||0;
 const have=()=>profile.cards||{},letters=()=>profile.mail||[];
 const artCache=new Map();
 const cardArt=c=>{if(c.img)return src(c.img);if(!artCache.has(c.id))artCache.set(c.id,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280">'+c.art.replaceAll('{R}',RAVEN)+'</svg>'));return artCache.get(c.id)};
@@ -1644,6 +1646,7 @@ const allCards=()=>[...liveCards(),...myCards.map(ownCard)];
 const setList=()=>[...SETS.map((name,i)=>({key:i,name,pub:true,list:liveCards().filter(c=>c.set===i)})),
   ...mySets.map(x=>({key:x.uid,name:x.name,own:x,pub:x.pub,list:inSet(x.uid).map(ownCard)}))];
 const normal=list=>list.filter(c=>c.r<5&&!c.doc?.special);
+const MYTH='myth-reward';
 const inSet=id=>myCards.filter(c=>c.set===id).sort((a,b)=>a.n-b.n||a.created-b.created);
 const SPACK_PRICE=200,SPACK_MIN=5,SET_MIN=10,MYTH_MIN=20;
 /* a repeated card turns into shards; they buy what luck does not give */
@@ -1669,6 +1672,7 @@ function batch(){
   const cards={...have()},sets=[...(profile.sets||[])],found=[],extra=[];let dust=profile.dust||0,sh=shards(),gain=0;
   const all=list=>list.every(c=>cards[c.id]);
   return{
+    has:id=>cards[id]>0,
     add(c){if(!c)return;const dup=(cards[c.id]||0)>0;cards[c.id]=(cards[c.id]||0)+1;if(dup)sh+=SHARD[c.r];found.push({c,dup})},
     done(){
       for(const g of setList()){
@@ -1711,16 +1715,24 @@ async function claim(list){
   opening=true;
   try{
     const b=batch(),own=[...mine()],ids=new Set(list.map(m=>m.id));
+    let packs=0,waiting=0;
     for(const m of list){
-      if(m.kind==='card')b.add(m.card?findCard(m.card):pickCard(m.r));
+      if(m.kind==='pack')packs++;
+      if(m.kind==='myth'){
+        const free=inSet(MYTH).map(ownCard).filter(c=>!b.has(c.id));
+        if(free.length)b.add(free[Math.floor(Math.random()*free.length)]);else{ids.delete(m.id);waiting++}
+      }else if(m.kind==='card')b.add(m.card?findCard(m.card):pickCard(m.r));
       else if(m.kind==='pack')for(const r of packRarities())b.add(pickCard(r));
       else if(GOODS[m.item]&&!own.includes(m.item))own.push(m.item);
     }
+    const none='Добавь карту в набор «Мифические награды», и письмо можно будет забрать';
+    if(!ids.size)return toast(none);
     const{cards,sets,dust,shards,found,extra,gain}=b.done();
-    await saveProfile({cards,sets,dust,shards,own,mail:[...letters().filter(m=>!ids.has(m.id)),...extra]});
+    await saveProfile({cards,sets,dust,shards,own,opened:(profile.opened||0)+packs,mail:[...letters().filter(m=>!ids.has(m.id)),...extra]});
     if(letters().some(m=>ids.has(m.id)))return;
     drawMail();
     if(found.length)await reveal(found,found.length>1?'Новые карты':'Новая карта');else toast('Получено');
+    if(waiting)toast(none);
     setNews(gain,extra);
   }finally{opening=false}
 }
@@ -1733,7 +1745,7 @@ async function buyPack(set){
     while(more&&canBuy(set)){
       const b=batch();for(const r of packRarities())b.add(pickCard(r,set));
       const r=b.done(),{cards,sets,dust,found,extra,gain}=r,spent=(profile.spent||0)+price;
-      await saveProfile({cards,sets,dust,shards:r.shards,spent,mail:[...letters(),...extra]});
+      await saveProfile({cards,sets,dust,shards:r.shards,spent,opened:(profile.opened||0)+1,mail:[...letters(),...extra]});
       if(profile.spent!==spent)return;
       drawMail();
       const shown=reveal(found,'Пак открыт',{set,price,ok:()=>canBuy(set),left:()=>'Перьев: '+feathers()});
@@ -1753,7 +1765,7 @@ async function buyShardPack(min){
       if(!top||top.r<min)top=pool[Math.floor(Math.random()*pool.length)];
       b.add(top);b.add(pickCard(pickRarity()));b.add(pickCard(pickRarity()));
       const r=b.done(),{cards,sets,dust,found,extra,gain}=r,left=r.shards-price;
-      await saveProfile({cards,sets,dust,shards:left,mail:[...letters(),...extra]});
+      await saveProfile({cards,sets,dust,shards:left,shardSpent:(profile.shardSpent||0)+price,opened:(profile.opened||0)+1,mail:[...letters(),...extra]});
       if(shards()!==left)return;
       drawMail();
       const shown=reveal(found,'Пак открыт',{price,ok,left:()=>'Обрывков: '+shards()});
@@ -1772,7 +1784,7 @@ async function buyCard(c){
   try{
     const b=batch();b.add(c);
     const r=b.done(),{cards,sets,dust,found,extra,gain}=r,left=r.shards-cost;
-    await saveProfile({cards,sets,dust,shards:left,mail:[...letters(),...extra]});
+    await saveProfile({cards,sets,dust,shards:left,shardSpent:(profile.shardSpent||0)+cost,mail:[...letters(),...extra]});
     if(shards()!==left)return;
     drawMail();if(shopOpen)renderShop();
     const shown=reveal(found,'Новая карта');setNews(gain,extra);await shown;
@@ -1800,7 +1812,7 @@ const normalAll=()=>inPlay().filter(c=>c.r<5);
 
 /* one pack per set, under its cover */
 function setPacks(){
-  const list=setList().filter(g=>g.pub&&g.list.length);
+  const list=setList().filter(g=>g.pub&&g.list.length&&g.key!==MYTH);
   if(!list.length)return el('div');
   return el('div',{},el('h3',{textContent:'Паки наборов'}),el('p',{className:'meta',textContent:'3 карты только из этого набора, шансы те же.'}),
     el('div',{className:'spacks'},...list.map(g=>{
@@ -1832,9 +1844,9 @@ function page(id,draw){
 const mailPage=page('mail',()=>{
   const list=[...letters()].reverse();
   const row=m=>{
-    const pic=el('span',{className:'env k-'+m.kind,textContent:m.kind==='card'?'?':m.kind==='pack'?'☾':'◯'});
-    if(m.kind==='card')pic.style.setProperty('--rc',RAR[m.r][1]);
-    const name=m.kind==='card'?RAR[m.r][0]+' карта':m.kind==='pack'?'Пак карт':'Рамка «'+(FRAMES[m.item]||GOODS[m.item]?.name)+'»';
+    const pic=el('span',{className:'env k-'+m.kind,textContent:m.kind==='card'||m.kind==='myth'?'?':m.kind==='pack'?'☾':'◯'});
+    if(m.kind==='card'||m.kind==='myth')pic.style.setProperty('--rc',RAR[m.r][1]);
+    const name=m.kind==='card'||m.kind==='myth'?RAR[m.r][0]+' карта':m.kind==='pack'?'Пак карт':'Рамка «'+(FRAMES[m.item]||GOODS[m.item]?.name)+'»';
     return el('div',{className:'letter'},pic,el('span',{},el('b',{textContent:name}),el('small',{textContent:m.from})),el('button',{className:'pill',textContent:'Забрать',onclick:()=>claim([m])}));
   };
   $('mailbody').replaceChildren(...(list.length?[el('button',{className:'pill all',textContent:'Забрать всё ('+list.length+')',onclick:()=>claim(letters())}),...list.map(row)]:[el('p',{className:'meta',textContent:'Писем нет. Награды за достижения и уровни придут сюда.'})]));
@@ -1853,6 +1865,7 @@ const albumPage=page('cardbook',()=>{
     if(what==='buy')buyCard(c);
   };
   const reward=g=>{
+    if(g.key===MYTH)return 'За алмазные достижения';
     const k=normal(g.list).length,done=(profile.sets||[]).includes(g.key);
     if(!g.own)return done?'Набор собран':k>=SET_MIN?'За весь набор: '+SET_PAY+' перьев и рамка':'Награда от '+SET_MIN+' карт';
     if(k<SET_MIN)return 'Награда от '+SET_MIN+' карт';
@@ -1868,7 +1881,7 @@ const albumPage=page('cardbook',()=>{
 /* ---- set covers: a picture in a plain frame ---- */
 const CFRAMES={thin:'Тонкая',double:'Двойная',corner:'Уголки'};
 const CCOLORS={grey:['Серый','#9a9a9a'],green:['Зелёный','#4caf6a'],blue:['Синий','#4d8dff'],violet:['Фиолетовый','#a85cf0'],gold:['Золотой','#e0b040'],red:['Красный','#e0404a'],pink:['Розовый','#e87aa8'],teal:['Бирюзовый','#3fc1c0']};
-const coverOf=key=>({a:'',fr:'thin',col:['green','violet','blue'][key]||'grey',...(typeof key==='number'?(profile.covers||{})[key]:mySets.find(x=>x.uid===key)?.cover)});
+const coverOf=key=>({a:'',fr:'thin',col:key===MYTH?'red':['green','violet','blue'][key]||'grey',...(typeof key==='number'?(profile.covers||{})[key]:mySets.find(x=>x.uid===key)?.cover)});
 function frameCover(n,cv){n.className='scover f-'+(CFRAMES[cv.fr]?cv.fr:'thin');n.style.setProperty('--cc',(CCOLORS[cv.col]||CCOLORS.grey)[1])}
 function coverView(key){
   const cv=coverOf(key),n=el('span',{},cv.a?el('img',{src:src(cv.a),alt:''}):el('i',{textContent:'☾'}));frameCover(n,cv);return n;
@@ -1952,18 +1965,26 @@ async function newSet(){
   const x={kind:'cardset',uid:uid(),name:name.slice(0,30),pub:false,created:Date.now()};
   try{const r=aref();await r.set(x);mySets=mySets.filter(y=>y.uid!==x.uid).concat({...x,id:r.id});enterSet(x.uid)}catch(e){fail(e)}
 }
+async function openMyth(){
+  if(!mySets.some(y=>y.uid===MYTH)){
+    const x={kind:'cardset',uid:MYTH,name:'Мифические награды',pub:true,reward:true,created:0};
+    try{const r=aref();await r.set(x);mySets=mySets.filter(y=>y.uid!==MYTH).concat({...x,id:r.id})}catch(e){return fail(e)}
+  }
+  enterSet(MYTH);
+}
 async function changeSet(x,change){try{await aref(x.id).update(change);Object.assign(x,change);drawMail()}catch(e){fail(e)}}
 const workPage=page('work',()=>{
   const x=mySets.find(y=>y.uid===openSet),body=$('workbody');
   $('worktitle').textContent=x?x.name:'Мои наборы';
   if(!x){
     body.replaceChildren(el('button',{className:'pill all',textContent:'+ Новый набор',onclick:newSet}),
-      ...(mySets.length?mySets.map(y=>{const n=myCards.filter(c=>c.set===y.uid).length;return el('button',{className:'letter setrow',onclick:()=>enterSet(y.uid)},
+      ...(mySets.some(y=>y.uid!==MYTH)?mySets.filter(y=>y.uid!==MYTH).map(y=>{const n=myCards.filter(c=>c.set===y.uid).length;return el('button',{className:'letter setrow',onclick:()=>enterSet(y.uid)},
         coverView(y.uid),el('span',{},el('b',{textContent:y.name}),el('small',{textContent:n+' '+plural(n,'карта','карты','карт')+' · '+(y.pub?'опубликован':'черновик')})),el('span',{textContent:'›'}))})
-      :[el('p',{className:'meta',textContent:'Здесь будут твои наборы. Создай первый и добавь в него карты.'})]));
+      :[el('p',{className:'meta',textContent:'Здесь будут твои наборы. Создай первый и добавь в него карты.'})]),
+      el('button',{className:'letter setrow mythrow',onclick:openMyth},coverView(MYTH),el('span',{},el('b',{textContent:'Мифические награды'}),el('small',{textContent:inSet(MYTH).length+' '+plural(inSet(MYTH).length,'карта','карты','карт')+' · за алмазные достижения'})),el('span',{textContent:'›'})));
     return;
   }
-  const list=inSet(x.uid).map(ownCard);
+  const list=inSet(x.uid).map(ownCard),reward=x.uid===MYTH;
   const swap=async d=>{
     if(!heldCard||heldCard===d.uid){heldCard=heldCard?'':d.uid;return workPage.draw()}
     const a=myCards.find(c=>c.uid===heldCard);heldCard='';if(!a)return workPage.draw();
@@ -1978,20 +1999,20 @@ const workPage=page('work',()=>{
   };
   const row=(text,onclick,cls='')=>el('button',{className:'row '+cls,textContent:text,onclick});
   body.replaceChildren(
-    el('p',{className:'meta',textContent:x.pub?'Опубликован: карты выпадают из паков и наград.':'Черновик: карты пока никому не выпадают.'}),
-    el('button',{className:'pill all',textContent:x.pub?'Снять с публикации':'Опубликовать',onclick:()=>{
+    el('p',{className:'meta',textContent:reward?'Карты отсюда даются за алмазные достижения, по одной случайной. Количество не ограничено.':x.pub?'Опубликован: карты выпадают из паков и наград.':'Черновик: карты пока никому не выпадают.'}),
+    ...(reward?[]:[el('button',{className:'pill all',textContent:x.pub?'Снять с публикации':'Опубликовать',onclick:()=>{
       if(!x.pub&&!list.some(c=>c.r<5))return toast('Сначала добавь хотя бы одну карту, не мифическую');
       changeSet(x,{pub:!x.pub}).then(settle);
-    }}),
+    }})]),
     ...(list.length>1?[el('div',{className:'duo'},el('button',{textContent:moving?'Готово':'Переставить карты',onclick:()=>{moving=!moving;heldCard='';workPage.draw()}}),
       ...(moving?[el('button',{textContent:'Номера по порядку',onclick:renumber})]:[]))]:[]),
     ...(moving?[el('p',{className:'meta',textContent:'Нажми одну карту, потом другую: они поменяются местами и номерами.'})]:[]),
     el('div',{className:'cardgrid'},...list.map(c=>el('button',{ariaLabel:c.name,className:moving&&heldCard===c.doc.uid?'held':'',onclick:()=>moving?swap(c.doc):editCard(x,c.doc)},cardView(c))),
       ...(moving?[]:[el('button',{className:'slot',ariaLabel:'Добавить карту',textContent:'+',onclick:()=>editCard(x)})])),
     el('section',{className:'card'},
-      row('Переименовать набор',async()=>{const n=await ask('Название набора',x.name,'Сохранить');if(n)changeSet(x,{name:n.slice(0,30)})}),
+      ...(reward?[]:[row('Переименовать набор',async()=>{const n=await ask('Название набора',x.name,'Сохранить');if(n)changeSet(x,{name:n.slice(0,30)})})]),
       row('Обложка и рамка набора',()=>coverSheet(x.uid)),
-      row('Удалить набор',()=>removeSet(setList().find(g=>g.key===x.uid)),'danger')));
+      ...(reward?[]:[row('Удалить набор',()=>removeSet(setList().find(g=>g.key===x.uid)),'danger')])));
 });
 setTimeout(()=>{$('workback').onclick=()=>openSet?dropSet():workPage.close()});
 
@@ -2022,7 +2043,7 @@ function editor(draft,bmp){
   const chip=(t,col,on,pick)=>{const b=el('button',{type:'button',textContent:t,className:on?'on':'',onclick:()=>{pick();paint()}});b.style.setProperty('--rc',col);return b};
   const paint=()=>{
     const f=FRAMESETS[skinOf({doc:{fs:draft.fs}})][draft.r];
-    card.style.setProperty('--rc',RAR[draft.r][1]);num.textContent='★ '+no3(draft.n);myth.hidden=draft.r!==5;only.hidden=draft.r===5;frame.src=f.u;fit(c,f);num.style.top=f.t+'%';num.style.color=f.n;
+    card.style.setProperty('--rc',RAR[draft.r][1]);num.textContent='★ '+no3(draft.n);myth.hidden=draft.r!==5||!!draft.reward;only.hidden=draft.r===5;rar.hidden=!!draft.reward;frame.src=f.u;fit(c,f);num.style.top=f.t+'%';num.style.color=f.n;
     rar.replaceChildren(...RAR.map(([t,col],i)=>chip(t,col,i===draft.r,()=>draft.r=i)));
     skins.replaceChildren(chip('Как у всех','var(--ink)',draft.fs==null,()=>draft.fs=null),...SKINS.map((t,i)=>chip(t,'var(--ink)',draft.fs===i,()=>draft.fs=i)));
   };
@@ -2051,7 +2072,7 @@ async function editCard(x,doc){
   if(editing)return;editing=true;
   let bmp=null;
   try{
-    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:doc?.r??0,special:!!doc?.special,fs:doc?.fs??null,n:doc?.n||1+Math.max(0,...inSet(x.uid).map(c=>c.n||0)),fresh:true,moved:!doc};
+    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:x.uid===MYTH?5:doc?.r??0,reward:x.uid===MYTH,special:!!doc?.special,fs:doc?.fs??null,n:doc?.n||1+Math.max(0,...inSet(x.uid).map(c=>c.n||0)),fresh:true,moved:!doc};
     const first=doc?await fetchBlob(doc.a):await chooseImage();if(!first)return;
     bmp=await createImageBitmap(first);
     for(;;){
@@ -2065,7 +2086,7 @@ async function editCard(x,doc){
         await aref(doc.id).delete();assets.delete(doc.a).catch(()=>{});myCards=myCards.filter(c=>c!==doc);drawMail();toast('Карта удалена');return;
       }
       if(what!=='save')return;
-      if(draft.r===5&&myCards.some(c=>c.set===x.uid&&c.r===5&&c!==doc)){toast('В наборе может быть только одна мифическая карта');continue}
+      if(draft.r===5&&x.uid!==MYTH&&myCards.some(c=>c.set===x.uid&&c.r===5&&c!==doc)){toast('В наборе может быть только одна мифическая карта');continue}
       toast('Сохраняю карту…');
       let pic=doc?.a;
       if(draft.moved||!doc)pic=(await put(await new Promise((ok,no)=>draft.out.toBlob(b=>b?ok(b):no(new Error('не удалось сжать')),'image/webp',.86)))).id;
@@ -2114,32 +2135,99 @@ setTimeout(()=>{
 });
 
 /* ---- achievements and the frames they open ---- */
-const LINES=[
-  {key:'manga',name:'Воронья библиотека',steps:[1,10,50,100,150,200,250],need:n=>n===1?'добавить первую мангу':n+' манг'},
-  {key:'author',name:'Преданный читатель',steps:[2,4,7,10,12,14,15],need:n=>n+' '+plural(n,'манга','манги','манг')+' одного автора'},
-  {key:'tag',name:'Одна нить',steps:[5,10,25,50,75,100,125],need:n=>n+' манг с одним тегом'},
-  {key:'anime',name:'Охотник за аниме',steps:[1,10,30,50,100,150,200],need:n=>n===1?'добавить первое аниме':n+' аниме'},
-  {key:'pages',name:'Прочитано страниц',steps:[50,100,200,500,750,1000,2000],need:n=>'прочитать '+n+' страниц'},
-  {key:'ten',name:'Десять из десяти',steps:[5,10,15,20,25,40,50],need:n=>n+' оценок «10 из 10»'},
-  {key:'all',name:'Получить все достижения',steps:[1],need:()=>'получить все достижения'}];
-const REWARD={moon:'manga1',feathers:'manga10',thorns:'manga50',arch:'manga100',crown:'manga150',seal:'author4',runes:'author10',web:'tag10',chains:'tag50',night:'anime10',wings:'anime100',roses:'anime30',horns:'anime150',scrolls:'pages500',grimoire:'pages2000',bloodmoon:'ten10',eclipse:'ten50',mooncrow:'all1'};
+const TEN=[5,10,15,20,25,40,50],TAGS=[5,10,25,50,75,100,125],COUNT=[1,10,50,100,150,200,250];
+const line=(key,name,steps,need,more)=>({key,name,steps,need,...more});
+const animeLines=(p,sec,eps)=>[
+  line(p+'n','Собиратель',COUNT,n=>'«'+sec+'»: '+(n===1?'добавить первое аниме':n+' аниме')),
+  line(p+'tag','Одна нить',TAGS,n=>'«'+sec+'»: '+n+' аниме с одним тегом'),
+  line(p+'eps','Бессонные ночи',eps,n=>'«'+sec+'»: посмотреть '+n+' серий'),
+  line(p+'done','До финальных титров',[10,20,30,45,60,70,80],n=>'«'+sec+'»: '+n+' аниме со статусом «Посмотрел»'),
+  line(p+'ten','Десять из десяти',TEN,n=>'«'+sec+'»: '+n+' оценок «10 из 10»',{nomyth:true}),
+  line(p+'fav','Сокровенное',TEN,n=>'«'+sec+'»: '+n+' аниме в избранном',{nomyth:true})];
+const RAR_SMALL=[5,10,20,40,60,80,100],RAR_BIG=[5,10,15,20,25,35,50],SETS_N=[1,3,6,10,13,16,20],COSM=[5,10,15,20,25,30,35];
+/* two parts, each made of groups; a group has its own "everything here" award */
+const GROUPS=[
+  {tab:'progress',key:'m',name:'Манга',all:'allm',lines:[
+    line('manga','Воронья библиотека',COUNT,n=>n===1?'добавить первую мангу':n+' манг'),
+    line('author','Преданный читатель',[2,4,7,10,12,14,15],n=>n+' '+plural(n,'манга','манги','манг')+' одного автора'),
+    line('tag','Одна нить',TAGS,n=>n+' манг с одним тегом'),
+    line('pages','Прочитано страниц',[50,100,200,500,750,1000,2000],n=>'прочитать '+n+' страниц'),
+    line('ten','Десять из десяти',TEN,n=>n+' манг с оценкой «10 из 10»',{nomyth:true}),
+    line('mfav','Сокровенное',TEN,n=>n+' манг в избранном',{nomyth:true})]},
+  /* live: these follow the titles when they move from one section to another */
+  {tab:'progress',key:'a1',name:'Свет',all:'alla',live:true,lines:animeLines('a1','Свет',[12,60,120,360,600,800,1000])},
+  {tab:'progress',key:'a2',name:'Тень',all:'allb',live:true,lines:animeLines('a2','Тень',[20,50,125,250,325,400,500])},
+  {tab:'collect',key:'c',name:'Карты',all:'allc',lines:[
+    ...['обычных','необычных','редких','эпических','легендарных','мифических'].map((t,r)=>line('cr'+r,['Обычные','Необычные','Редкие','Эпические','Легендарные','Мифические'][r]+' карты',r<3?RAR_SMALL:r<5?RAR_BIG:SETS_N,n=>'собрать '+t+' карт: '+n,{nomyth:r===5})),
+    line('cuni','Разные карты',[10,50,100,150,250,350,500],n=>'собрать '+n+' разных карт'),
+    line('csets','Собранные наборы',SETS_N,n=>'собрать наборов: '+n),
+    line('cpacks','Открытые паки',[1,25,50,100,200,500,1000],n=>'открыть паков: '+n)]},
+  {tab:'collect',key:'k',name:'Кастомизация',all:'allk',lines:[
+    line('kframe','Рамки',COSM,n=>'получить рамок: '+n),line('kbg','Фоны',COSM,n=>'получить фонов: '+n),
+    line('kbadge','Значки',COSM,n=>'получить значков: '+n),line('ktitle','Титулы',COSM,n=>'получить титулов: '+n)]},
+  {tab:'collect',key:'s',name:'Траты',all:'alls',lines:[
+    line('sfeather','Потраченные перья',[100,1000,5000,10000,30000,60000,100000],n=>'потратить перьев: '+n),
+    line('sshard','Потраченные обрывки',[100,1000,2000,5000,10000,15000,20000],n=>'потратить обрывков: '+n)]}];
+for(const g of GROUPS)g.final=line(g.all,'Все достижения: '+g.name,[1],()=>'все достижения раздела «'+g.name+'»',{of:g.lines,live:g.live});
+const TOPS={progress:line('allp','Всё о прогрессе',[1],()=>'все достижения прогресса',{of:GROUPS.filter(g=>g.tab==='progress').map(g=>g.final),live:true}),
+  collect:line('allx','Всё о коллекции',[1],()=>'все достижения коллекционера',{of:GROUPS.filter(g=>g.tab==='collect').map(g=>g.final)})};
+const LEVELS=line('lvl','Уровни',[10,20,30,50,70,90,100],n=>'достичь '+n+' уровня');
+for(const g of GROUPS)for(const l of g.lines)l.live=g.live;
+const LINES=[...GROUPS.flatMap(g=>[...g.lines,g.final]),TOPS.progress,TOPS.collect,LEVELS];
+/* the tier of a step is its place in the line; a single final award is the top one */
+const BYID=new Map(LINES.flatMap(l=>l.steps.map((s,i)=>[l.key+s,{line:l,s,tier:l.steps.length===1?6:i}])));
+/* ids of the first system: their feathers stay counted */
+const OLD=new Map([...[1,10,30,50,100,150,200].map((s,i)=>['anime'+s,i]),['all1',6]]);
+const REWARD={moon:'manga1',feathers:'manga10',thorns:'manga50',arch:'manga100',crown:'manga150',seal:'author4',runes:'author10',web:'tag10',chains:'tag50',night:'a1n10',wings:'a1n100',roses:'a1n50',horns:'a1n150',scrolls:'pages500',grimoire:'pages2000',bloodmoon:'ten10',eclipse:'ten50',mooncrow:'allp1'};
 const most=lists=>{const n=new Map();for(const l of lists)for(const k of new Set(l))if(k)n.set(k,(n.get(k)||0)+1);return Math.max(0,...n.values())};
 function scores(){
-  const manga=albums.filter(a=>a.kind==='manga'&&a.count>0);
-  return{manga:manga.length,author:most(manga.map(a=>[authorOf(a)])),tag:most(manga.map(a=>[...(a.tags||[]),...(a.itemTags||[])])),
-    anime:titles.filter(t=>isAnime(t.cat)).length,
-    pages:stats.total||0,ten:[...manga,...titles].filter(x=>x.rating===10).length};
+  const manga=albums.filter(a=>a.kind==='manga'&&a.count>0),top=x=>x.rating===10;
+  const out={manga:manga.length,author:most(manga.map(a=>[authorOf(a)])),tag:most(manga.map(a=>[...(a.tags||[]),...(a.itemTags||[])])),
+    pages:stats.total||0,ten:manga.filter(top).length,mfav:manga.filter(a=>a.fav).length};
+  for(const[p,cat]of[['a1','anime'],['a2','anime2']]){
+    const list=titles.filter(t=>t.cat===cat);
+    Object.assign(out,{[p+'n']:list.length,[p+'tag']:most(list.map(t=>t.tags||[])),[p+'eps']:list.reduce((n,t)=>n+(t.eps?Math.min(t.seen||0,t.eps):t.seen||0),0),
+      [p+'done']:list.filter(t=>t.status==='done').length,[p+'ten']:list.filter(top).length,[p+'fav']:list.filter(t=>t.fav).length});
+  }
+  const rar=new Map(allCards().map(c=>[c.id,c.r])),got=Object.entries(have()).filter(([id,n])=>n>0&&rar.has(id)).map(([id])=>rar.get(id));
+  for(let r=0;r<6;r++)out['cr'+r]=got.filter(x=>x===r).length;
+  const slot=k=>mine().filter(id=>GOODS[id]?.slot===k).length;
+  Object.assign(out,{cuni:got.length,csets:(profile.sets||[]).filter(k=>!String(k).startsWith('M')).length,cpacks:profile.opened||0,
+    kframe:slot('frame'),kbg:slot('bg'),kbadge:slot('badge'),ktitle:slot('title'),
+    sfeather:(profile.spent||0)+mine().reduce((n,id)=>n+(GOODS[id]?.price||0),0),sshard:profile.shardSpent||0});
+  return out;
 }
-/* an achievement once earned stays, whatever is deleted later */
-function earned(now=scores()){
-  const got=new Set((profile.got||[]).filter(id=>LINES.some(l=>l.steps.some(s=>l.key+s===id))));
-  for(const l of LINES)for(const s of l.steps)if(now[l.key]>=s)got.add(l.key+s);
-  if(LINES.every(l=>l.key==='all'||l.steps.every(s=>got.has(l.key+s))))got.add('all1');
+const xpOf=got=>[...got].reduce((n,id)=>{const a=BYID.get(id);if(!a||(a.line.key==='ten'&&!scoresTen(a.s)))return n;return n+TIERS[a.tier][1]},0);
+const scoresTen=s=>albums.filter(a=>a.kind==='manga'&&a.count>0&&a.rating===10).length>=s;
+/* experience from reading and watching; achievements come on top */
+function ownXp(){
+  const anime=titles.filter(t=>isAnime(t.cat)),manga=albums.filter(a=>a.kind==='manga');
+  return[['Страницы манги',stats.total||0],['Серии',5*anime.reduce((n,t)=>n+Math.min(t.seen||0,t.eps||0),0)],
+    ['Завершённые тайтлы',40*anime.filter(t=>t.status==='done').length],['Оценки',5*[...manga,...anime].filter(x=>x.rating>0).length]];
+}
+/* an achievement once earned stays, whatever is deleted later - except the live ones */
+let memo=null;
+function earned(now){
+  if(!now&&memo)return memo;
+  now=now||scores();
+  const got=new Set((profile.got||[]).filter(id=>BYID.has(id)&&!BYID.get(id).line.live));
+  const all=l=>l.of.every(x=>x.steps.every(s=>got.has(x.key+s)));
+  const run=l=>{if(l.of){if(all(l))got.add(l.key+1)}else for(const s of l.steps)if(now[l.key]>=s)got.add(l.key+s)};
+  for(const g of GROUPS.filter(g=>g.tab==='progress'))[...g.lines,g.final].forEach(run);
+  run(TOPS.progress);
+  /* frames opened by achievements count towards the frame collection */
+  now.kframe+=Object.values(REWARD).filter(id=>got.has(id)||(profile.got||[]).includes(id)).length;
+  for(const g of GROUPS.filter(g=>g.tab==='collect'))[...g.lines,g.final].forEach(run);
+  run(TOPS.collect);
+  const base=ownXp().reduce((n,p)=>n+p[1],0);
+  for(const s of LEVELS.steps){now.lvl=levelOf(base+xpOf(got)).level;if(now.lvl>=s)got.add('lvl'+s)}
+  now.lvl=levelOf(base+xpOf(got)).level;
+  memo=got;queueMicrotask(()=>memo=null);
   return got;
 }
-const condition=id=>{const l=LINES.find(l=>id.startsWith(l.key));return l.need(+id.slice(l.key.length))};
-const BEFORE={roses:'hentai10',horns:'hentai100'};
-const opened=(frame,got=earned())=>GOODS[frame]?mine().includes(frame):!(profile.mail||[]).some(m=>m.kind==='frame'&&m.item===frame)&&(!REWARD[frame]||got.has(REWARD[frame])||(profile.got||[]).includes(BEFORE[frame]));
+const condition=id=>{const a=BYID.get(id);return a?a.line.need(a.s):'достижение'};
+const BEFORE={night:['anime10'],wings:['anime100'],roses:['anime30','hentai10'],horns:['anime150','hentai100'],mooncrow:['all1']};
+const opened=(frame,got=earned())=>GOODS[frame]?mine().includes(frame):!(profile.mail||[]).some(m=>m.kind==='frame'&&m.item===frame)&&(!REWARD[frame]||got.has(REWARD[frame])||[REWARD[frame],...(BEFORE[frame]||[])].some(id=>(profile.got||[]).includes(id)));
 let saving=false;
 async function checkAwards(){
   checkLevel();
@@ -2148,7 +2236,9 @@ async function checkAwards(){
   const paid=ach.length!==(profile.ach||[]).length||lvlPaid!==(profile.lvlPaid||1);
   drawCoins();
   const seen=profile.cardAch||[],post=[...got].filter(id=>!seen.includes(id)).map(id=>({id:'a:'+id,kind:'card',r:AWARD_CARD[tierIndex(id)],from:'Достижение: '+condition(id)}));
-  if(profile.cardAch)for(const id of fresh)for(const f of Object.keys(REWARD))if(REWARD[f]===id)post.push({id:'f:'+f,kind:'frame',item:f,from:'Достижение: '+condition(id)});
+  /* the diamond awards bring a mythic card on top */
+  for(const p of [...post]){const id=p.id.slice(2),a=BYID.get(id);if(a.tier===6&&!a.line.nomyth)post.push({id:'y:'+id,kind:'myth',r:5,from:p.from})}
+  if(profile.cardAch)for(const id of fresh)for(const f of Object.keys(REWARD))if(REWARD[f]===id&&!(BEFORE[f]||[]).some(o=>(profile.got||[]).includes(o)))post.push({id:'f:'+f,kind:'frame',item:f,from:'Достижение: '+condition(id)});
   for(let l=(profile.packLvl||0)+5;l<=lvlPaid;l+=5)post.push({id:'p:'+l,kind:'pack',from:'Уровень '+l});
   if((!fresh.length&&!paid&&!post.length)||saving)return;
   saving=true;
@@ -2170,17 +2260,10 @@ async function checkAwards(){
 /* ---- experience and levels ---- */
 const TIERS=[['Дерево',1],['Железо',5],['Бронза',15],['Серебро',25],['Золото',50],['Платина',200],['Алмаз',500]];
 /* the tier of a step is its place in the line; the one final achievement is the top tier */
-const tierOf=(l,i)=>TIERS[l.key==='all'?6:i];
+const tierOf=(l,i)=>TIERS[l.steps.length===1?6:i];
 const tierText=(l,i)=>tierOf(l,i)[0]+', +'+tierOf(l,i)[1]+' опыта';
 function experience(){
-  const anime=titles.filter(t=>isAnime(t.cat)),manga=albums.filter(a=>a.kind==='manga'),got=earned();
-  const awards=LINES.reduce((sum,l)=>sum+l.steps.reduce((n,st,i)=>{
-    if(!got.has(l.key+st))return n;
-    if(l.key==='ten'&&[...manga,...anime].filter(x=>x.rating===10).length<st)return n;
-    return n+tierOf(l,i)[1];
-  },0),0);
-  const parts=[['Страницы манги',stats.total||0],['Серии',5*anime.reduce((n,t)=>n+Math.min(t.seen||0,t.eps||0),0)],
-    ['Завершённые тайтлы',40*anime.filter(t=>t.status==='done').length],['Оценки',5*[...manga,...anime].filter(x=>x.rating>0).length],['Достижения',awards]];
+  const parts=[...ownXp(),['Достижения',xpOf(earned())]];
   return{parts,total:parts.reduce((n,p)=>n+p[1],0)};
 }
 /* level 2 takes 100, every next one 25 more than the one before */
@@ -2231,19 +2314,36 @@ function medalSvg(tier,label,on){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${a}</svg>`;
 }
 function medal(l,s,tier,label,got){
-  const on=got.has(l.key+s),info=l.need(s)+' · '+tierText(l,l.steps.indexOf(s)),b=el('button',{className:'medal'+(on?' on':''),title:l.need(s),onclick:()=>toast((on?'✓ ':'🔒 ')+info)});
+  const on=got.has(l.key+s),info=l.need(s)+' · '+tierText(l,l.steps.indexOf(s)),b=el('button',{className:'medal'+(on?' on':''),title:l.need(s),onclick:()=>toast((on?'✓ ':'🔒 ')+info+(l.steps.length===1||l.steps.indexOf(s)===6?(l.nomyth?'':' · и мифическая карта'):''))});
   b.innerHTML=medalSvg(tier,label,on);b.ariaLabel=l.need(s)+(on?', получено':', не получено');return b;
 }
+const short=n=>n>=1000?n/1000+'к':n;
+let awTab='progress',awSub={progress:'m',collect:'c'};
 function awardsCard(){
   const now=scores(),got=earned(now),total=LINES.reduce((n,l)=>n+l.steps.length,0);
-  return el('section',{className:'card'},el('h3',{},'Достижения',el('span',{textContent:got.size+' из '+total})),...LINES.map(l=>{
-    if(l.key==='all')return el('div',{className:'award last'},el('div',{className:'ahead'},el('b',{textContent:l.name}),el('small',{textContent:(got.size-(got.has('all1')?1:0))+' / '+(total-1)})),medal(l,1,3,'crow',got));
-    const next=l.steps.find(s=>!got.has(l.key+s));
-    const bar=el('div',{className:'goal'},el('i'));bar.firstChild.style.width=(next?Math.min(100,now[l.key]/next*100):100)+'%';
-    return el('div',{className:'award'},el('div',{className:'ahead'},el('b',{textContent:l.name}),el('small',{textContent:next?Math.min(now[l.key],next)+' / '+next:'всё собрано'})),
-      el('div',{className:'medals'},...l.steps.map((s,i)=>medal(l,s,TIER[i],s,got))),
+  const count=list=>[list.reduce((n,l)=>n+l.steps.filter(s=>got.has(l.key+s)).length,0),list.reduce((n,l)=>n+l.steps.length,0)];
+  const tabList=k=>k==='level'?[LEVELS]:[...GROUPS.filter(g=>g.tab===k).flatMap(g=>[...g.lines,g.final]),TOPS[k]];
+  const view=l=>{
+    if(l.of){
+      const[a,b]=count(l.of);
+      return el('div',{className:'award last'},el('div',{className:'ahead'},el('b',{textContent:l.name}),el('small',{textContent:a+' / '+b})),medal(l,1,3,'crow',got));
+    }
+    const next=l.steps.find(s=>!got.has(l.key+s)),value=now[l.key]||0;
+    const bar=el('div',{className:'goal'},el('i'));bar.firstChild.style.width=(next?Math.min(100,value/next*100):100)+'%';
+    return el('div',{className:'award'},el('div',{className:'ahead'},el('b',{textContent:l.name}),el('small',{textContent:next?Math.min(value,next)+' / '+next:'всё собрано'})),
+      el('div',{className:'medals'},...l.steps.map((s,i)=>medal(l,s,TIER[i],short(s),got))),
       bar,el('small',{className:'hint',textContent:next?'Дальше: '+l.need(next):''}));
-  }));
+  };
+  const pick=(label,list,on,go,cls)=>{const[a,b]=count(list);return el('button',{className:on?'on':'',ariaLabel:label,onclick:()=>{go();renderCabinet()}},el('span',{textContent:label}),el('small',{textContent:a+' / '+b}))};
+  const tabs=el('div',{className:'awtabs'},...[['progress','Прогресс'],['collect','Коллекция'],['level','Уровни']].map(([k,t])=>pick(t,tabList(k),awTab===k,()=>awTab=k)));
+  const card=el('section',{className:'card'},el('h3',{},'Достижения',el('span',{textContent:got.size+' из '+total})),tabs);
+  if(awTab==='level')card.append(view(LEVELS));
+  else{
+    const groups=GROUPS.filter(g=>g.tab===awTab),g=groups.find(x=>x.key===awSub[awTab])||groups[0];
+    card.append(el('div',{className:'awtabs sub'},...groups.map(x=>pick(x.name,[...x.lines,x.final],x===g,()=>awSub[awTab]=x.key))),
+      ...g.lines.map(view),view(g.final),view(TOPS[awTab]));
+  }
+  return card;
 }
 /* ---- personal page ---- */
 const FRAMES={none:'Без рамки',ring:'Красное кольцо',moon:'Полумесяц',feathers:'Вороньи перья',thorns:'Терновник',arch:'Готическая арка',crown:'Воронья корона',seal:'Печать автора',runes:'Рунический круг',web:'Паутина',chains:'Цепи',night:'Звёздная ночь',wings:'Крылья ворона',roses:'Чёрные розы',horns:'Рога и пламя',scrolls:'Свитки',grimoire:'Гримуар',bloodmoon:'Кровавая луна',eclipse:'Затмение',mooncrow:'Лунный ворон'};
@@ -2265,7 +2365,7 @@ function faceSvg(data,frame,size){
 const myFrame=()=>opened(profile.frame)?profile.frame||'none':'none';
 const face=(size,frame=myFrame())=>{const s=el('span',{className:'face'});s.innerHTML=faceSvg(profile.avatar||'',frame,size);return s};
 function drawMe(){$('me').replaceChildren(face(30),el('span',{textContent:'Кабинет'}))}
-const saveProfile=async change=>{const next={...profile,...change,kind:'profile'};delete next.id;try{await aref('profile').set(next);profile={...next,id:'profile'};drawMe();drawCoins();if(cabOpen)renderCabinet()}catch(e){fail(e)}};
+const saveProfile=async change=>{const next={...profile,...change,kind:'profile'};delete next.id;try{await aref('profile').set(next);profile={...next,id:'profile'};memo=null;drawMe();drawCoins();if(cabOpen)renderCabinet();setTimeout(checkAwards)}catch(e){fail(e)}};
 
 function openCabinet(){
   if(cabOpen||!aref)return;if(picking)stopPick();saveStats();cabOpen=true;cabTab='show';$('cabinet').hidden=false;$('nav').classList.add('cab');$('cabinet').scrollTop=0;
@@ -2285,7 +2385,7 @@ function memoryCard(){
 }
 function countCard(){
   const manga=albums.filter(a=>a.kind==='manga');
-  const tiles=[['Манга',manga.length],['Аниме 1',titles.filter(t=>t.cat==='anime').length],['Аниме 2',titles.filter(t=>t.cat==='anime2').length],
+  const tiles=[['Манга',manga.length],['Свет',titles.filter(t=>t.cat==='anime').length],['Тень',titles.filter(t=>t.cat==='anime2').length],
     ['Серии',uniq(manga.map(a=>a.series).filter(Boolean)).length],['Авторы',uniq(manga.map(authorOf).filter(Boolean)).length],['Страницы',manga.reduce((n,a)=>n+(a.count||0),0)],
     ['В избранном',albums.filter(a=>a.fav).length+albums.reduce((n,a)=>n+(a.favs||0),0)+titles.filter(t=>t.fav).length]];
   return el('section',{className:'card'},el('h3',{textContent:'Коллекция'}),el('div',{className:'counts'},...tiles.map(([t,n],i)=>el('div',{className:i===6?'wide':''},el('b',{textContent:n}),el('small',{textContent:t})))));
@@ -2321,7 +2421,7 @@ function settingsCard(){
     if(v==='testshard'){await saveProfile({shards:shards()+1000});return toast('Начислено 1000 обрывков')}
     if(v==='testreset'){
       if(!await sure('Сбросить?','Покупки, карты и тестовые перья исчезнут. Письма за уже полученные достижения придут заново.','Сбросить'))return;
-      await saveProfile({own:[],bg:'',title:'',badge:'',test:0,spent:0,dust:0,shards:0,cards:{},sets:[],mail:[],cardAch:[],packLvl:0,pins:[],frame:GOODS[profile.frame]?'none':profile.frame||'none'});return toast('Покупки сброшены');
+      await saveProfile({own:[],bg:'',title:'',badge:'',test:0,spent:0,dust:0,shards:0,opened:0,shardSpent:0,cards:{},sets:[],mail:[],cardAch:[],packLvl:0,pins:[],frame:GOODS[profile.frame]?'none':profile.frame||'none'});return toast('Покупки сброшены');
     }
     if(v==='backup')closeCab();
     await runMenu(v);if(cabOpen)renderCabinet();
