@@ -1,4 +1,4 @@
-const APP='mooncrow-app-27';
+const APP='mooncrow-app-28';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>c.addAll(['./','index.html','drive.js?v=9','manifest.webmanifest','icon-192.png','icon-512.png'].map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* small copies for the grids: made once on the phone, two at a time so it stays smooth */
