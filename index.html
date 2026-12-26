@@ -1735,14 +1735,16 @@ const allCards=()=>[...liveCards(),...myCards.map(ownCard)];
 const setList=()=>[...SETS.map((name,i)=>({key:i,name,pub:true,list:liveCards().filter(c=>c.set===i)})),
   ...mySets.map(x=>({key:x.uid,name:x.name,own:x,pub:x.pub,list:inSet(x.uid).map(ownCard)}))];
 const normal=list=>list.filter(c=>c.r<5&&!c.doc?.special);
-const MYTH='myth-reward';
+const MYTH='myth-reward',LEG='legend-reward';
+const PRIZE={[LEG]:{r:4,name:'Легендарные награды',by:'за платиновые достижения'},[MYTH]:{r:5,name:'Мифические награды',by:'за алмазные достижения'}};
+const prizeSet=r=>r===4?LEG:MYTH;
 const inSet=id=>myCards.filter(c=>c.set===id).sort((a,b)=>a.n-b.n||a.created-b.created);
 const SPACK_PRICE=200,SPACK_MIN=5,SET_MIN=10,MYTH_MIN=20;
 /* a repeated card turns into shards; they buy what luck does not give */
 const SHARD=[5,10,20,50,120,0],SHARD_COST=[10,20,45,110,300],SHARD_PACKS=[[3,'Эпический пак',130],[4,'Легендарный пак',250]];
 const shards=()=>profile.shards||0;
 const findCard=id=>allCards().find(c=>c.id===id);
-const inPlay=()=>[...liveCards(),...myCards.filter(d=>mySets.some(x=>x.uid===d.set&&x.pub)).map(ownCard)];
+const inPlay=()=>[...liveCards(),...myCards.filter(d=>mySets.some(x=>x.uid===d.set&&x.pub&&!PRIZE[x.uid])).map(ownCard)];
 const setName=k=>typeof k==='number'?SETS[k]:mySets.find(x=>x.uid===k)?.name||'Свой набор';
 /* what is in a pack: three cards */
 const PITY=[[2,30],[3,90],[4,180]];/* rarity, points for a card you do not have */
@@ -1779,6 +1781,7 @@ function batch(){
     add(c){if(!c)return;const dup=(cards[c.id]||0)>0;cards[c.id]=(cards[c.id]||0)+1;if(dup)sh+=SHARD[c.r];found.push({c,dup})},
     done(){
       for(const g of setList()){
+        if(PRIZE[g.key])continue;
         const list=normal(g.list);if(!g.pub||list.length<SET_MIN||!all(list))continue;
         if(!sets.includes(g.key)){sets.push(g.key);dust+=SET_PAY;gain+=SET_PAY;if(!g.own)extra.push({id:'s:'+g.key,kind:'frame',item:'sf_set'+g.key,from:'набор «'+g.name+'» собран'})}
         const myth=g.own&&list.length>=MYTH_MIN&&g.list.find(c=>c.r===5);
@@ -1818,24 +1821,24 @@ async function claim(list){
   opening=true;
   try{
     const b=batch(),own=[...mine()],ids=new Set(list.map(m=>m.id));
-    let packs=0,waiting=0;
+    let packs=0;const waiting=new Set();
     for(const m of list){
       if(m.kind==='pack')packs++;
       if(m.kind==='myth'){
-        const free=inSet(MYTH).map(ownCard).filter(c=>!b.has(c.id));
-        if(free.length)b.add(free[Math.floor(Math.random()*free.length)]);else{ids.delete(m.id);waiting++}
+        const free=inSet(prizeSet(m.r)).map(ownCard).filter(c=>!b.has(c.id));
+        if(free.length)b.add(free[Math.floor(Math.random()*free.length)]);else{ids.delete(m.id);waiting.add(PRIZE[prizeSet(m.r)].name)}
       }else if(m.kind==='card')b.add(m.card?findCard(m.card):pickCard(m.r));
       else if(m.kind==='pack')b.pack();
       else if(GOODS[m.item]&&!own.includes(m.item))own.push(m.item);
     }
-    const none='Добавь карту в набор «Мифические награды», и письмо можно будет забрать';
+    const none='Добавь карту в набор «'+[...waiting].join('» и «')+'», и письмо можно будет забрать';
     if(!ids.size)return toast(none);
     const{cards,sets,dust,shards,pity,found,extra,gain}=b.done();
     await saveProfile({cards,sets,dust,shards,pity,own,opened:(profile.opened||0)+packs,mail:[...letters().filter(m=>!ids.has(m.id)),...extra]});
     if(letters().some(m=>ids.has(m.id)))return;
     drawMail();
     if(found.length)await reveal(found,found.length>1?'Новые карты':'Новая карта');else toast('Получено');
-    if(waiting)toast(none);
+    if(waiting.size)toast(none);
     setNews(gain,extra);
   }finally{opening=false}
 }
@@ -1895,7 +1898,7 @@ async function buyCard(c){
 }
 let shardRar=null;
 function shardView(){
-  const missing=normalAll().filter(c=>!have()[c.id]),special=missing.filter(c=>c.doc?.special),plain=missing.filter(c=>!c.doc?.special);
+  const missing=normalAll().filter(c=>!have()[c.id]),special=missing.filter(c=>c.doc?.special),plain=missing.filter(c=>!c.doc?.special&&c.r<4);
   const rars=[...new Set(plain.map(c=>c.r))].sort();if(!rars.includes(shardRar))shardRar=rars[0];
   const grid=list=>el('div',{className:'cardgrid'},...list.map(c=>{
     const cost=SHARD_COST[c.r];
@@ -1908,15 +1911,15 @@ function shardView(){
       el('span',{},el('b',{textContent:name}),el('small',{textContent:'3 карты, одна точно '+RAR[min][0].toLowerCase()+(min<4?' или лучше':'')})),
       el('button',{className:'pill',disabled:shards()<price||!shardPool(min).length,ariaLabel:name+' за '+price+' обрывков',textContent:price,onclick:e=>{e.target.disabled=true;buyShardPack(min)}}))),
     ...(special.length?[el('h3',{textContent:'Особые карты'}),el('p',{className:'meta',textContent:'Из паков не падают.'}),grid(special)]:[]),
-    el('h3',{textContent:'Недостающие карты'}),
+    el('h3',{textContent:'Недостающие карты'}),el('p',{className:'meta',textContent:'Легендарные здесь не продаются.'}),
     ...(plain.length?[el('div',{className:'chips rarchips'},...rars.map(r=>{const b=chip(RAR[r][0],shardRar===r,()=>{shardRar=r;renderShop()});b.style.color=RAR[r][1];return b})),grid(plain.filter(c=>c.r===shardRar))]
-      :[el('p',{className:'meta',textContent:'Все доступные карты уже собраны.'})])];
+      :[el('p',{className:'meta',textContent:'Все карты, которые можно купить, уже собраны.'})])];
 }
 const normalAll=()=>inPlay().filter(c=>c.r<5);
 
 /* one pack per set, under its cover */
 function setPacks(){
-  const list=setList().filter(g=>g.pub&&g.list.length&&g.key!==MYTH);
+  const list=setList().filter(g=>g.pub&&g.list.length&&!PRIZE[g.key]);
   if(!list.length)return el('div');
   return el('div',{},el('h3',{textContent:'Паки наборов'}),el('p',{className:'meta',textContent:'3 карты только из этого набора, шансы те же.'}),
     el('div',{className:'spacks'},...list.map(g=>{
@@ -1975,7 +1978,7 @@ const albumPage=page('cardbook',()=>{
     if(what==='buy')buyCard(c);
   };
   const reward=g=>{
-    if(g.key===MYTH)return 'За алмазные достижения';
+    if(PRIZE[g.key])return PRIZE[g.key].by[0].toUpperCase()+PRIZE[g.key].by.slice(1);
     const k=normal(g.list).length,done=(profile.sets||[]).includes(g.key);
     if(!g.own)return done?'Набор собран':k>=SET_MIN?'За весь набор: '+SET_PAY+' перьев и рамка':'Награда от '+SET_MIN+' карт';
     if(k<SET_MIN)return 'Награда от '+SET_MIN+' карт';
@@ -1991,7 +1994,7 @@ const albumPage=page('cardbook',()=>{
 /* ---- set covers: a picture in a plain frame ---- */
 const CFRAMES={thin:'Тонкая',double:'Двойная',corner:'Уголки'};
 const CCOLORS={grey:['Серый','#9a9a9a'],green:['Зелёный','#4caf6a'],blue:['Синий','#4d8dff'],violet:['Фиолетовый','#a85cf0'],gold:['Золотой','#e0b040'],red:['Красный','#e0404a'],pink:['Розовый','#e87aa8'],teal:['Бирюзовый','#3fc1c0']};
-const coverOf=key=>({a:'',fr:'thin',col:key===MYTH?'red':['green','violet','blue'][key]||'grey',...(typeof key==='number'?(profile.covers||{})[key]:mySets.find(x=>x.uid===key)?.cover)});
+const coverOf=key=>({a:'',fr:'thin',col:key===MYTH?'red':key===LEG?'gold':['green','violet','blue'][key]||'grey',...(typeof key==='number'?(profile.covers||{})[key]:mySets.find(x=>x.uid===key)?.cover)});
 function frameCover(n,cv){n.className='scover f-'+(CFRAMES[cv.fr]?cv.fr:'thin');n.style.setProperty('--cc',(CCOLORS[cv.col]||CCOLORS.grey)[1])}
 function coverView(key){
   const cv=coverOf(key),n=el('span',{},cv.a?el('img',{src:src(cv.a),alt:''}):el('i',{textContent:'☾'}));frameCover(n,cv);return n;
@@ -2075,12 +2078,12 @@ async function newSet(){
   const x={kind:'cardset',uid:uid(),name:name.slice(0,30),pub:false,created:Date.now()};
   try{const r=aref();await r.set(x);mySets=mySets.filter(y=>y.uid!==x.uid).concat({...x,id:r.id});enterSet(x.uid)}catch(e){fail(e)}
 }
-async function openMyth(){
-  if(!mySets.some(y=>y.uid===MYTH)){
-    const x={kind:'cardset',uid:MYTH,name:'Мифические награды',pub:true,reward:true,created:0};
-    try{const r=aref();await r.set(x);mySets=mySets.filter(y=>y.uid!==MYTH).concat({...x,id:r.id})}catch(e){return fail(e)}
+async function openPrize(uid){
+  if(!mySets.some(y=>y.uid===uid)){
+    const x={kind:'cardset',uid,name:PRIZE[uid].name,pub:true,reward:true,created:0};
+    try{const r=aref();await r.set(x);mySets=mySets.filter(y=>y.uid!==uid).concat({...x,id:r.id})}catch(e){return fail(e)}
   }
-  enterSet(MYTH);
+  enterSet(uid);
 }
 async function changeSet(x,change){try{await aref(x.id).update(change);Object.assign(x,change);drawMail()}catch(e){fail(e)}}
 const workPage=page('work',()=>{
@@ -2088,13 +2091,13 @@ const workPage=page('work',()=>{
   $('worktitle').textContent=x?x.name:'Мои наборы';
   if(!x){
     body.replaceChildren(el('button',{className:'pill all',textContent:'+ Новый набор',onclick:newSet}),
-      ...(mySets.some(y=>y.uid!==MYTH)?mySets.filter(y=>y.uid!==MYTH).map(y=>{const n=myCards.filter(c=>c.set===y.uid).length;return el('button',{className:'letter setrow',onclick:()=>enterSet(y.uid)},
+      ...(mySets.some(y=>!PRIZE[y.uid])?mySets.filter(y=>!PRIZE[y.uid]).map(y=>{const n=myCards.filter(c=>c.set===y.uid).length;return el('button',{className:'letter setrow',onclick:()=>enterSet(y.uid)},
         coverView(y.uid),el('span',{},el('b',{textContent:y.name}),el('small',{textContent:n+' '+plural(n,'карта','карты','карт')+' · '+(y.pub?'опубликован':'черновик')})),el('span',{textContent:'›'}))})
       :[el('p',{className:'meta',textContent:'Здесь будут твои наборы. Создай первый и добавь в него карты.'})]),
-      el('button',{className:'letter setrow mythrow',onclick:openMyth},coverView(MYTH),el('span',{},el('b',{textContent:'Мифические награды'}),el('small',{textContent:inSet(MYTH).length+' '+plural(inSet(MYTH).length,'карта','карты','карт')+' · за алмазные достижения'})),el('span',{textContent:'›'})));
+      ...Object.entries(PRIZE).map(([uid,p])=>{const n=inSet(uid).length;return el('button',{className:'letter setrow mythrow',onclick:()=>openPrize(uid)},coverView(uid),el('span',{},el('b',{textContent:p.name}),el('small',{textContent:n+' '+plural(n,'карта','карты','карт')+' · '+p.by})),el('span',{textContent:'›'}))}));
     return;
   }
-  const list=inSet(x.uid).map(ownCard),reward=x.uid===MYTH;
+  const list=inSet(x.uid).map(ownCard),reward=!!PRIZE[x.uid];
   const swap=async d=>{
     if(!heldCard||heldCard===d.uid){heldCard=heldCard?'':d.uid;return workPage.draw()}
     const a=myCards.find(c=>c.uid===heldCard);heldCard='';if(!a)return workPage.draw();
@@ -2109,7 +2112,7 @@ const workPage=page('work',()=>{
   };
   const row=(text,onclick,cls='')=>el('button',{className:'row '+cls,textContent:text,onclick});
   body.replaceChildren(
-    el('p',{className:'meta',textContent:reward?'Карты отсюда даются за алмазные достижения, по одной случайной. Количество не ограничено.':x.pub?'Опубликован: карты выпадают из паков и наград.':'Черновик: карты пока никому не выпадают.'}),
+    el('p',{className:'meta',textContent:reward?'Карты отсюда даются '+PRIZE[x.uid].by+', по одной случайной. Количество не ограничено.':x.pub?'Опубликован: карты выпадают из паков и наград.':'Черновик: карты пока никому не выпадают.'}),
     ...(reward?[]:[el('button',{className:'pill all',textContent:x.pub?'Снять с публикации':'Опубликовать',onclick:()=>{
       if(!x.pub&&!list.some(c=>c.r<5))return toast('Сначала добавь хотя бы одну карту, не мифическую');
       changeSet(x,{pub:!x.pub}).then(settle);
@@ -2153,7 +2156,7 @@ function editor(draft,bmp){
   const chip=(t,col,on,pick)=>{const b=el('button',{type:'button',textContent:t,className:on?'on':'',onclick:()=>{pick();paint()}});b.style.setProperty('--rc',col);return b};
   const paint=()=>{
     const f=FRAMESETS[skinOf({doc:{fs:draft.fs}})][draft.r];
-    card.style.setProperty('--rc',RAR[draft.r][1]);num.textContent='★ '+no3(draft.n);myth.hidden=draft.r!==5||!!draft.reward;only.hidden=draft.r===5;rar.hidden=!!draft.reward;frame.src=f.u;fit(c,f);num.style.top=f.t+'%';num.style.color=f.n;
+    card.style.setProperty('--rc',RAR[draft.r][1]);num.textContent='★ '+no3(draft.n);myth.hidden=draft.r!==5||!!draft.reward;only.hidden=draft.r===5||!!draft.reward;rar.hidden=!!draft.reward;frame.src=f.u;fit(c,f);num.style.top=f.t+'%';num.style.color=f.n;
     rar.replaceChildren(...RAR.map(([t,col],i)=>chip(t,col,i===draft.r,()=>draft.r=i)));
     skins.replaceChildren(chip('Как у всех','var(--ink)',draft.fs==null,()=>draft.fs=null),...SKINS.map((t,i)=>chip(t,'var(--ink)',draft.fs===i,()=>draft.fs=i)));
   };
@@ -2182,7 +2185,7 @@ async function editCard(x,doc){
   if(editing)return;editing=true;
   let bmp=null;
   try{
-    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:x.uid===MYTH?5:doc?.r??0,reward:x.uid===MYTH,special:!!doc?.special,fs:doc?.fs??null,n:doc?.n||1+Math.max(0,...inSet(x.uid).map(c=>c.n||0)),fresh:true,moved:!doc};
+    const draft={doc,name:doc?.name||'',text:doc?.text||'',r:PRIZE[x.uid]?.r??doc?.r??0,reward:!!PRIZE[x.uid],special:!!doc?.special,fs:doc?.fs??null,n:doc?.n||1+Math.max(0,...inSet(x.uid).map(c=>c.n||0)),fresh:true,moved:!doc};
     const first=doc?await fetchBlob(doc.a):await chooseImage();if(!first)return;
     bmp=await createImageBitmap(first);
     for(;;){
@@ -2196,7 +2199,7 @@ async function editCard(x,doc){
         await aref(doc.id).delete();assets.delete(doc.a).catch(()=>{});myCards=myCards.filter(c=>c!==doc);drawMail();toast('Карта удалена');return;
       }
       if(what!=='save')return;
-      if(draft.r===5&&x.uid!==MYTH&&myCards.some(c=>c.set===x.uid&&c.r===5&&c!==doc)){toast('В наборе может быть только одна мифическая карта');continue}
+      if(draft.r===5&&!PRIZE[x.uid]&&myCards.some(c=>c.set===x.uid&&c.r===5&&c!==doc)){toast('В наборе может быть только одна мифическая карта');continue}
       toast('Сохраняю карту…');
       let pic=doc?.a;
       if(draft.moved||!doc)pic=(await put(await new Promise((ok,no)=>draft.out.toBlob(b=>b?ok(b):no(new Error('не удалось сжать')),'image/webp',.86)))).id;
@@ -2347,8 +2350,9 @@ async function checkAwards(){
   const paid=ach.length!==(profile.ach||[]).length||lvlPaid!==(profile.lvlPaid||1);
   drawCoins();
   const seen=profile.cardAch||[],post=[...got].filter(id=>!seen.includes(id)).map(id=>({id:'a:'+id,kind:'card',r:AWARD_CARD[tierIndex(id)],from:'Достижение: '+condition(id)}));
-  /* the diamond awards bring a mythic card on top */
-  for(const p of [...post]){const id=p.id.slice(2),a=BYID.get(id);if(a.tier===6&&!a.line.nomyth)post.push({id:'y:'+id,kind:'myth',r:5,from:p.from})}
+  /* platinum brings a legendary card on top, diamond a mythic one */
+  for(const p of [...post]){const id=p.id.slice(2),a=BYID.get(id);if(a.line.nomyth)continue;
+    if(a.tier===6)post.push({id:'y:'+id,kind:'myth',r:5,from:p.from});else if(a.tier===5)post.push({id:'z:'+id,kind:'myth',r:4,from:p.from})}
   if(profile.cardAch)for(const id of fresh)for(const f of Object.keys(REWARD))if(REWARD[f]===id&&!(BEFORE[f]||[]).some(o=>(profile.got||[]).includes(o)))post.push({id:'f:'+f,kind:'frame',item:f,from:'Достижение: '+condition(id)});
   for(let l=(profile.packLvl||0)+5;l<=lvlPaid;l+=5)post.push({id:'p:'+l,kind:'pack',from:'Уровень '+l});
   if((!fresh.length&&!paid&&!post.length&&!job)||saving)return;
@@ -2428,7 +2432,7 @@ function medalSvg(tier,label,on){
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${a}</svg>`;
 }
 function medal(l,s,tier,label,got){
-  const on=got.has(l.key+s),info=l.need(s)+' · '+tierText(l,l.steps.indexOf(s)),b=el('button',{className:'medal'+(on?' on':''),title:l.need(s),onclick:()=>toast((on?'✓ ':'🔒 ')+info+(l.steps.length===1||l.steps.indexOf(s)===6?(l.nomyth?'':' · и мифическая карта'):''))});
+  const on=got.has(l.key+s),info=l.need(s)+' · '+tierText(l,l.steps.indexOf(s)),b=el('button',{className:'medal'+(on?' on':''),title:l.need(s),onclick:()=>toast((on?'✓ ':'🔒 ')+info+(l.nomyth?'':l.steps.length===1||l.steps.indexOf(s)===6?' · и мифическая карта':l.steps.indexOf(s)===5?' · и легендарная карта':''))});
   b.innerHTML=medalSvg(tier,label,on);b.ariaLabel=l.need(s)+(on?', получено':', не получено');return b;
 }
 const short=n=>n>=1000?n/1000+'к':n;
