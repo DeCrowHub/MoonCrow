@@ -468,6 +468,13 @@ header{border-bottom:1px solid var(--line)}
 .me.card.mine.framed,.look.mine.framed{background:#0d0b0c}
 .me.card.framed>.mebg,.look.framed>.mebg{left:3.704%;top:3.704%;width:92.592%;height:92.592%}
 .me.card.framed>.meshade,.look.framed>.meshade{left:3.704%;right:3.704%;bottom:3.704%}
+.promptout{padding:10px 12px;border:1px dashed var(--line);border-radius:var(--r);overflow-wrap:anywhere;user-select:text}
+#workbody textarea{display:block;width:100%;padding:10px 12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);font:inherit;resize:vertical}
+.chips.parts{display:flex;flex-wrap:wrap;gap:6px}.chips.parts button{min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font-size:13px}.chips.parts button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+#workbody .duo{margin:10px 0 8px}
+.saved{display:grid;grid-template-columns:1fr 44px;gap:6px;margin-bottom:8px}.saved button{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink)}
+.saved button:first-child{display:block;min-width:0;padding:8px 12px;text-align:left}.saved b,.saved small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.saved small{font-size:12px;color:var(--mute)}
+.sharedpic{display:block;max-width:100%;max-height:36vh;margin:0 auto 10px;border-radius:var(--r)}
 </style>
 <div id="gbox" hidden style="position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:32px;text-align:center">
 <style>#gbox[hidden],#gbox [hidden]{display:none!important}#gmsg{max-width:320px;overflow-wrap:anywhere}#gbox .crow{width:140px;height:140px}#gbox input,#gbox button{font:inherit;width:100%;max-width:320px;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}#gbox button{background:var(--acc);border:0;color:var(--on);font-weight:600}</style>
@@ -1353,7 +1360,7 @@ async function backup(){
       }
       if(p===0)for(const{id,kind,a,...c}of myCards)own.push({...c,file:await add(a,'m'+(++n))});
       const extras=[];if(p===0)for(const{id,kind,a,...c}of pieces)extras.push({...c,file:await add(a,'p'+(++n))});
-      files.unshift({name:'manifest.json',data:new TextEncoder().encode(JSON.stringify({app:'crownest',part:p+1,parts:parts.length,albums:meta,titles:cards,sets,mycards:own,pieces:extras,covers,gone:p===0?profile.gone||[]:[],...(p===0&&(profile.avatar||profile.nick||profile.frame)?{profile:{nick:profile.nick||'',avatar:profile.avatar||'',frame:profile.frame||'none',tc:profile.tc||{}}}:{})}))});
+      files.unshift({name:'manifest.json',data:new TextEncoder().encode(JSON.stringify({app:'crownest',part:p+1,parts:parts.length,albums:meta,titles:cards,sets,mycards:own,pieces:extras,covers,gone:p===0?profile.gone||[]:[],...(p===0&&(profile.avatar||profile.nick||profile.frame)?{profile:{nick:profile.nick||'',avatar:profile.avatar||'',frame:profile.frame||'none',tc:profile.tc||{},prompts:profile.prompts||[]}}:{})}))});
       progress();
       try{await downloads.save({filename:'mooncrow-'+new Date().toISOString().slice(0,10)+'-'+(p+1)+'of'+parts.length+'.zip',data:zip(files)})}
       catch(e){if(e.code!=='declined')fail(e);break}
@@ -2241,12 +2248,12 @@ async function removePiece(p){
   await aref(p.id).delete();assets.delete(p.a).catch(()=>{});pieces=pieces.filter(x=>x!==p);
   if(profile.bg==='p:'+p.uid)await saveProfile({bg:''});
 }
-async function editPiece(type,doc,set){
+async function editPiece(type,doc,set,given){
   if(editing)return;editing=true;
   const K=KINDS[type],{W,H}=K;let bmp=null;
   try{
     const draft={frame:doc?frameOf(doc):type==='bg'?2:0,color:doc?.color??(type==='art'?4:0),set:doc?.set||set||'',card:doc?.card||'',name:doc?.name||'',z:1,x:0,y:0,moved:!doc};
-    const first=doc?await fetchBlob(doc.a):await chooseImage(type==='bg'?'Картинка для фона':'Картинка для арта');if(!first)return;
+    const first=given||(doc?await fetchBlob(doc.a):await chooseImage(type==='bg'?'Картинка для фона':'Картинка для арта'));if(!first)return;
     bmp=await createImageBitmap(first);
     let base=1;const centre=()=>{base=Math.max(W/bmp.width,H/bmp.height);draft.z=1;draft.x=(W-bmp.width*base)/2;draft.y=(H-bmp.height*base)/2};centre();
     for(;;){
@@ -2320,9 +2327,57 @@ async function moveShaped(){
 function artSheet(p){
   return dialog(p.name||'Арт',box=>box.append(pieceView(p),el('small',{className:'meta',textContent:pieceNote(p)})));
 }
+/* prompt workshop: the prompt is put together here, the picture is made on the generator's own site */
+const GEN='https://perchance.org/ai-character-generator';
+const PARTS=[['style','Стиль',[['Готик-аниме','gothic anime style, detailed lineart'],['Тёмное фэнтези','dark fantasy oil painting, highly detailed'],['Тушь','sumi-e ink painting, red splashes'],['Реализм','semi-realistic fantasy art, sharp focus']]],
+  ['place','Фон',[['Собор','gothic cathedral background'],['Ночной лес','misty night forest background'],['Красная луна','huge red moon background'],['Брызги туши','white paper background with ink splashes']]],
+  ['light','Свет',[['Лунный','cold moonlight'],['Свечи','warm candlelight'],['Алый контур','crimson rim light'],['Туман','soft fog, volumetric light']]]];
+const promptDraft=()=>{let v;try{v=JSON.parse(ls('cn.prompt'))}catch{}return v&&typeof v==='object'?v:{}};
+const keepDraft=d=>ls('cn.prompt',JSON.stringify(d));
+const promptText=d=>[String(d.who||'').trim(),...PARTS.map(([k,,list])=>list.find(p=>p[0]===d[k])?.[1])].filter(Boolean).join(', ');
+function promptView(){
+  const d=promptDraft(),saved=profile.prompts||[];
+  const out=el('p',{className:'meta promptout'}),show=()=>{out.textContent=promptText(d)||'Здесь появится готовый промпт.'};
+  const who=el('textarea',{rows:4,value:d.who||'',placeholder:'Кто в кадре: внешность, одежда, поза. Лучше по-английски.',ariaLabel:'Персонаж'});
+  who.oninput=()=>{d.who=who.value;keepDraft(d);show()};show();
+  const copy=()=>{const t=promptText(d);if(!t){toast('Промпт пока пустой');return false}copyText(t);return true};
+  return[el('h3',{textContent:'Персонаж'}),who,
+    ...PARTS.flatMap(([k,title,list])=>[el('h3',{textContent:title}),el('div',{className:'chips parts'},...list.map(([t])=>chip(t,d[k]===t,()=>{d[k]=d[k]===t?'':t;keepDraft(d);workPage.draw()})))]),
+    el('h3',{textContent:'Промпт'}),out,
+    el('div',{className:'duo'},el('button',{textContent:'Копировать',onclick:copy}),el('button',{textContent:'Сохранить',onclick:async()=>{
+      if(!promptText(d))return toast('Промпт пока пустой');
+      const name=await ask('Название промпта','','Сохранить');if(!name)return;
+      await saveProfile({prompts:[{id:uid(),name:name.slice(0,40),who:d.who||'',style:d.style||'',place:d.place||'',light:d.light||''},...(profile.prompts||[])]});workPage.draw();
+    }})),
+    el('button',{className:'pill all',textContent:'Скопировать и открыть генератор',onclick:()=>{if(copy())window.open(GEN,'_blank','noopener')}}),
+    el('p',{className:'meta',textContent:'Форму выбирай на сайте: для карты вертикальную, для фона квадрат, для арта горизонтальную. Готовую картинку отправь в MoonCrow через «Поделиться».'}),
+    ...(saved.length?[el('h3',{textContent:'Сохранённые'}),...saved.map(p=>el('div',{className:'saved'},
+      el('button',{onclick:()=>{keepDraft(p);workPage.draw();$('work').scrollTop=0}},el('b',{textContent:p.name}),el('small',{textContent:promptText(p)})),
+      el('button',{textContent:'✕',ariaLabel:'Удалить промпт '+p.name,onclick:async()=>{if(!await sure('Удалить промпт?','«'+p.name+'»','Удалить'))return;await saveProfile({prompts:(profile.prompts||[]).filter(q=>q.id!==p.id)});workPage.draw()}})))]:[])];
+}
+/* a picture sent to the app from another one waits in the cache until it is placed */
+let offered=false;
+async function takeShared(){
+  if(offered||locked||editing||!window.caches)return;offered=true;
+  const cache=await caches.open('mc-share'),hit=await cache.match('shared-image');
+  if(!hit){offered=false;return}
+  const blob=await hit.blob(),url=URL.createObjectURL(blob),done=()=>{offered=false;return cache.delete('shared-image')};
+  const to=await dialog('Картинка получена',(box,end)=>box.append(el('img',{className:'sharedpic',src:url,alt:''}),
+    el('button',{textContent:'Новая карта',onclick:()=>end('card')}),el('button',{textContent:'Новый фон',onclick:()=>end('bg')}),el('button',{textContent:'Новый арт',onclick:()=>end('art')}),
+    el('button',{className:'danger',textContent:'Не нужна',onclick:()=>end('drop')})));
+  URL.revokeObjectURL(url);
+  if(to==='drop')return done();
+  if(to==='bg'||to==='art'){await done();return editPiece(to,undefined,'',blob)}
+  if(to!=='card')return;
+  const sets=mySets.filter(y=>!PRIZE[y.uid]);
+  if(!sets.length){offered=false;return toast('Сначала создай набор в «Моих наборах»')}
+  const pick=await choose('В какой набор?',sets.map(y=>[y.uid,y.name]));if(!pick){offered=false;return}
+  await done();return editCard(sets.find(y=>y.uid===pick),undefined,blob);
+}
 const workPage=page('work',()=>{
   const x=mySets.find(y=>y.uid===openSet),body=$('workbody');
-  $('worktitle').textContent=x?x.name:openKind?KINDS[openKind].title:'Мои наборы';
+  $('worktitle').textContent=x?x.name:openKind==='prompt'?'Мастерская промптов':openKind?KINDS[openKind].title:'Мои наборы';
+  if(!x&&openKind==='prompt')return body.replaceChildren(...promptView());
   if(!x&&openKind){
     const list=pieces.filter(p=>p.type===openKind);
     body.replaceChildren(el('button',{className:'pill all',textContent:'+ Новый '+KINDS[openKind].one,onclick:()=>editPiece(openKind)}),
@@ -2336,6 +2391,7 @@ const workPage=page('work',()=>{
         coverView(y.uid),el('span',{},el('b',{textContent:y.name}),el('small',{textContent:n+' '+plural(n,'карта','карты','карт')+' · '+(y.pub?'опубликован':'черновик')})),el('span',{textContent:'›'}))})
       :[el('p',{className:'meta',textContent:'Здесь будут твои наборы. Создай первый и добавь в него карты.'})]),
       ...Object.entries(PRIZE).map(([uid,p])=>{const n=inSet(uid).length;return el('button',{className:'letter setrow mythrow',onclick:()=>openPrize(uid)},coverView(uid),el('span',{},el('b',{textContent:p.name}),el('small',{textContent:n+' '+plural(n,'карта','карты','карт')+' · '+p.by})),el('span',{textContent:'›'}))}),
+      el('button',{className:'letter setrow kindrow',onclick:()=>enterKind('prompt')},el('span',{className:'env',textContent:'✎\uFE0E'}),el('span',{},el('b',{textContent:'Мастерская промптов'}),el('small',{textContent:'Собрать промпт и открыть генератор'})),el('span',{textContent:'›'})),
       ...Object.entries(KINDS).map(([k,K])=>{const n=pieces.filter(p=>p.type===k).length;return el('button',{className:'letter setrow kindrow',onclick:()=>enterKind(k)},el('span',{className:'env',textContent:k==='bg'?'▣':'▭'}),el('span',{},el('b',{textContent:K.title}),el('small',{textContent:n?n+' шт.':'Пока нет'})),el('span',{textContent:'›'}))}),
       ...(shaped().length?[el('button',{className:'pill all',textContent:'Перенести квадратные и горизонтальные карты ('+shaped().length+')',onclick:moveShaped})]:[]));
     return;
@@ -2430,12 +2486,12 @@ function editor(draft,bmp){
   return shown;
 }
 let editing=false;
-async function editCard(x,doc){
+async function editCard(x,doc,given){
   if(editing)return;editing=true;
   let bmp=null;
   try{
     const draft={doc,name:doc?.name||'',text:doc?.text||'',r:PRIZE[x.uid]?.r??doc?.r??0,reward:!!PRIZE[x.uid],special:!!doc?.special,fs:doc?.fs??null,sh:doc?.sh||'',n:doc?.n||1+Math.max(0,...inSet(x.uid).map(c=>c.n||0)),fresh:true,moved:!doc};
-    const first=doc?await fetchBlob(doc.a):await chooseImage();if(!first)return;
+    const first=given||(doc?await fetchBlob(doc.a):await chooseImage());if(!first)return;
     bmp=await createImageBitmap(first);
     for(;;){
       const what=await editor(draft,bmp);$('box').scrollTop=0;
@@ -3003,7 +3059,7 @@ function lock(on){
   if(on){$('lmsg').textContent='Введи PIN';$('lpin').hidden=$('lok').hidden=false;$('lpin').value=''}
 }
 async function unlock(){
-  if(await hash($('lpin').value,settings.salt)===settings.pin)lock(false);
+  if(await hash($('lpin').value,settings.salt)===settings.pin){lock(false);takeShared().catch(fail)}
   else{$('lmsg').textContent='Неверный PIN';$('lpin').value=''}
 }
 $('lok').onclick=unlock;$('lpin').onkeydown=e=>{if(e.key==='Enter')unlock()};
@@ -3027,6 +3083,7 @@ document.addEventListener('visibilitychange',()=>{
     if(cur){if(album())renderAlbum();else if(!s.metadata.fromCache&&!busy)closeAlbum()}else renderHome();
     if(!s.metadata.fromCache)checkAwards();
     drawMe();if(cabOpen)renderCabinet();
+    if(decided)takeShared().catch(fail);
   },e=>{clearTimeout(slow);console.error(e);MC.broke(e)});
 })();
 </script>

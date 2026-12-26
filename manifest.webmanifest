@@ -7,6 +7,21 @@
  "display": "standalone",
  "background_color": "#0b090a",
  "theme_color": "#0b090a",
+ "share_target": {
+  "action": "share",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "files": [
+    {
+     "name": "image",
+     "accept": [
+      "image/*"
+     ]
+    }
+   ]
+  }
+ },
  "icons": [
   {
    "src": "icon-192.png",

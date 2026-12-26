@@ -1,4 +1,4 @@
-const APP='mooncrow-app-37';
+const APP='mooncrow-app-38';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(APP).then(c=>c.addAll(['./','index.html','drive.js?v=9','manifest.webmanifest','icon-192.png','icon-512.png'].map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 /* small copies for the grids: made once on the phone, two at a time so it stays smooth */
@@ -32,7 +32,13 @@ async function file(req,id){
   return r;
 }
 self.addEventListener('fetch',e=>{
-  const r=e.request;if(r.method!=='GET')return;
+  const r=e.request;
+  /* «Поделиться» → MoonCrow: keep the picture, open the app, it asks what to make of it */
+  if(r.method==='POST'&&new URL(r.url).origin===location.origin&&new URL(r.url).pathname.endsWith('/share'))return e.respondWith((async()=>{
+    try{const f=(await r.formData()).get('image');if(f&&f.size)await(await caches.open('mc-share')).put('shared-image',new Response(f,{headers:{'content-type':f.type||'image/jpeg'}}))}catch{}
+    return Response.redirect('./',303);
+  })());
+  if(r.method!=='GET')return;
   const url=new URL(r.url),own=url.origin===location.origin;
   const m=own&&url.pathname.match(/\/drive-blob\/([^/]+)$/);
   if(m)return e.respondWith((url.searchParams.has('w')?thumbnail:file)(r,m[1]).catch(()=>new Response('',{status:504})));
